@@ -1,0 +1,297 @@
+import { requestNexaAdminFunction } from "./firebase-client.js";
+
+const root = document.querySelector("#pharmacy-orders-admin-panel");
+const list = document.querySelector("#pharmacy-orders-list");
+const count = document.querySelector("#pharmacy-orders-count");
+const message = document.querySelector("#pharmacy-orders-message");
+const loading = document.querySelector("#pharmacy-orders-loading");
+const empty = document.querySelector("#pharmacy-orders-empty");
+const reloadButton = document.querySelector("#pharmacy-orders-reload");
+const moreButton = document.querySelector("#pharmacy-orders-more");
+
+let adminUser = null;
+let cursor = "";
+let hasMore = false;
+let loadingPage = false;
+let loadedCount = 0;
+let generation = 0;
+const detailCache = new Map();
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+
+function setMessage(value, isError = false) {
+  message.textContent = value || "";
+  message.hidden = !value;
+  message.classList.toggle("message--error", isError);
+}
+
+function formatDate(value) {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime())
+    ? new Intl.DateTimeFormat("fr-HT", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Port-au-Prince" }).format(date)
+    : "Date non disponible";
+}
+
+function formatMoney(value) {
+  const amount = Number(value);
+  if (!Number.isSafeInteger(amount) || amount < 0) return "Montant indisponible";
+  return `${new Intl.NumberFormat("fr-HT", { maximumFractionDigits: 0 }).format(amount)} HTG`;
+}
+
+function readable(value) {
+  return String(value || "INCONNU").replace(/[_-]+/g, " ").toLocaleLowerCase("fr-HT");
+}
+
+function paymentMethod(value) {
+  if (value === "MONCASH") return "MonCash";
+  if (value === "SMART_WALLET") return "Wallet NEXA";
+  if (value === "FREE") return "Gratuit";
+  return readable(value);
+}
+
+function refundStatus(order) {
+  const parts = [order.refundStatus, order.refundMethod, order.requestedRefundMethod].filter(Boolean).map(readable);
+  return parts.length ? ` · Remboursement : ${parts.join(" / ")}` : "";
+}
+
+function refundLink(order) {
+  if (order.refundRequired !== true) return null;
+  const cashRequested = order.requestedRefundMethod === "CASH_MANUAL";
+  const link = element("a", "button button--secondary pharmacy-admin-order__refund-link", cashRequested
+    ? "Examiner l’incident de remboursement manuel"
+    : "Examiner le crédit Wallet demandé");
+  link.href = cashRequested ? "#alerts-title" : "#wallet-title";
+  return link;
+}
+
+function renderHistory(events) {
+  const section = document.createElement("section");
+  section.className = "pharmacy-admin-order__history";
+  section.append(element("h4", "", "Historique des changements"));
+  const history = document.createElement("ol");
+  history.className = "pharmacy-admin-order__event-list";
+  for (const event of Array.isArray(events) ? events : []) {
+    const row = document.createElement("li");
+    row.className = "record-card";
+    const transition = [event.fromStatus, event.toStatus].filter(Boolean).map(readable).join(" → ");
+    row.append(element("strong", "", readable(event.action) || "Mise à jour"));
+    row.append(element("p", "record-card__meta", `${transition || "État non précisé"} · ${event.actorType || "NEXA"} · ${formatDate(event.createdAt)}`));
+    history.append(row);
+  }
+  if (!history.childElementCount) history.append(element("li", "record-card__meta", "Aucun événement enregistré."));
+  section.append(history);
+  return section;
+}
+
+function renderPrescriptionAudit(audit) {
+  const labels = {
+    NOT_REQUIRED: "Aucun article de la commande ne requiert d’ordonnance.",
+    MISSING_LINK: "Un ou plusieurs articles exigent une ordonnance, mais aucun lien valide n’est enregistré.",
+    NOT_FOUND: "L’ordonnance liée est introuvable.",
+    OWNER_MISMATCH: "Le lien ne correspond pas au patient de la commande. Une revue est nécessaire.",
+    TIME_UNVERIFIABLE: "Les dates enregistrées ne permettent pas de confirmer la situation au moment de la commande.",
+    NOT_VALIDATED_AT_ORDER: "La validation de l’ordonnance à la date de commande n’est pas confirmée.",
+    EXPIRED_AT_ORDER: "L’ordonnance était expirée à la date de commande.",
+    LINE_LINK_MISMATCH: "Une ou plusieurs lignes de commande ne correspondent pas à une ligne disponible dans l’ordonnance.",
+    QUANTITY_EXCEEDED: "La quantité commandée dépasse la quantité prescrite.",
+    MATCHED_AT_ORDER: "Ordonnance validée à la commande; les références de lignes et les quantités concordent. Toute date d’expiration enregistrée est contrôlée à cette date.",
+  };
+  const statusLabels = { DRAFT: "brouillon", VALIDATED: "validée", REPLACED: "remplacée", UNKNOWN: "inconnu" };
+  const section = document.createElement("section");
+  section.className = "pharmacy-admin-order__history";
+  section.append(element("h4", "", "Contrôle administratif du lien d’ordonnance"));
+  section.append(element("p", "record-card__meta", labels[audit?.assessment] || "Le contrôle du lien d’ordonnance n’est pas disponible."));
+  const required = Number.isSafeInteger(audit?.requiredLineCount) ? audit.requiredLineCount : 0;
+  if (required > 0) {
+    if (audit?.lineLinksChecked === true) {
+      const matched = Number.isSafeInteger(audit?.matchedLineCount) ? audit.matchedLineCount : 0;
+      section.append(element("p", "record-card__meta", "Références de lignes vérifiées : " + matched + "/" + required + ". Le contenu médical de l’ordonnance n’est pas affiché."));
+    }
+    const status = statusLabels[audit?.currentStatus];
+    if (status && audit?.currentStatus !== "UNKNOWN") section.append(element("p", "record-card__meta", "État actuel de l’ordonnance : " + status + "."));
+    if (audit?.replacedAfterOrder === true) {
+      section.append(element("p", "record-card__meta", "L’ordonnance a été remplacée après la commande; le contrôle porte sur son état à la date de commande."));
+    }
+  }
+  return section;
+}
+
+function renderDetail(detail) {
+  const fragment = document.createDocumentFragment();
+  const order = detail.order || {};
+  fragment.append(element("p", "record-card__meta", `Statut : ${readable(order.status)} · Paiement : ${readable(order.paymentStatus)} · Règlement : ${readable(order.settlementStatus)} · Mode : ${paymentMethod(order.paymentMethod)}${refundStatus(order)}`));
+  const area = [order.deliveryDepartment, order.deliveryCommune].filter(Boolean).join(" · ");
+  fragment.append(element("p", "record-card__meta", `Remise : ${readable(order.deliveryMethod)}${area ? ` · Zone : ${area}` : ""}${order.deliveryFee ? ` · Frais de livraison : ${formatMoney(order.deliveryFee)}` : ""}`));
+  fragment.append(element("p", "record-card__amount", `Articles : ${formatMoney(order.subtotal)} · Livraison : ${formatMoney(order.deliveryFee)} · Prix avant frais de transaction : ${formatMoney(order.amount)} · Frais : ${formatMoney(order.transactionFee)} · Total payé : ${formatMoney(order.totalAmount)}`));
+  const itemsSection = document.createElement("section");
+  itemsSection.className = "pharmacy-admin-order__items";
+  itemsSection.append(element("h4", "", "Articles de la commande"));
+  const items = document.createElement("ul");
+  items.className = "pharmacy-admin-order__item-list";
+  for (const item of Array.isArray(order.items) ? order.items : []) {
+    const row = document.createElement("li");
+    row.className = "record-card";
+    const description = [item.dci, item.dosage, item.pharmaceuticalForm].filter(Boolean).join(" · ");
+    row.append(element("strong", "", item.name || "Produit pharmacie"));
+    if (description) row.append(element("p", "record-card__meta", description));
+    row.append(element("p", "record-card__meta", `Quantité : ${item.quantity} · Prix unitaire : ${formatMoney(item.unitPrice)} · Ligne : ${formatMoney(item.lineTotal)}${item.prescriptionRequired ? " · Ordonnance requise" : ""}`));
+    items.append(row);
+  }
+  if (!items.childElementCount) items.append(element("li", "record-card__meta", "Aucun article disponible dans la projection de commande."));
+  itemsSection.append(items);
+  fragment.append(renderPrescriptionAudit(detail.prescriptionAudit), itemsSection, renderHistory(detail.history));
+  return fragment;
+}
+
+function renderOrder(order) {
+  const card = element("article", "record-card pharmacy-admin-order");
+  const heading = document.createElement("div");
+  heading.className = "record-card__head";
+  heading.append(element("h3", "", order.orderNumber || "Commande pharmacie"));
+  heading.append(element("span", "record-card__status", readable(order.status)));
+  card.append(heading);
+  card.append(element("p", "record-card__meta", `${order.providerName || "Pharmacie NEXA"} · ${formatDate(order.createdAt)}`));
+  card.append(element("p", "record-card__meta", `Paiement : ${readable(order.paymentStatus)} · Règlement : ${readable(order.settlementStatus)} · Mode : ${paymentMethod(order.paymentMethod)} · Remise : ${readable(order.deliveryMethod)}${refundStatus(order)}`));
+  card.append(element("p", "record-card__amount", `${order.itemCount} article(s) · Montant avant frais : ${formatMoney(order.amount)} · Frais : ${formatMoney(order.transactionFee)} · Total payé : ${formatMoney(order.totalAmount)}`));
+  if (order.requiresPrescription) card.append(element("p", "record-card__meta", "Commande liée à une ordonnance NEXA. Le contenu de l’ordonnance n’est pas affiché ici."));
+  const refundAction = refundLink(order);
+  if (refundAction) card.append(refundAction);
+
+  const detailId = `pharmacy-order-detail-${order.id}`;
+  const detailButton = element("button", "button button--secondary", "Afficher les articles, le contrôle d’ordonnance et l’historique");
+  detailButton.type = "button";
+  detailButton.setAttribute("aria-expanded", "false");
+  detailButton.setAttribute("aria-controls", detailId);
+  const detailPanel = element("div", "pharmacy-admin-order__details");
+  detailPanel.id = detailId;
+  detailPanel.hidden = true;
+  const cached = detailCache.get(order.id);
+  if (cached) detailPanel.append(renderDetail(cached));
+
+  detailButton.addEventListener("click", async () => {
+    if (!adminUser) return;
+    if (!detailPanel.hidden) {
+      detailPanel.hidden = true;
+      detailButton.setAttribute("aria-expanded", "false");
+      detailButton.textContent = "Afficher les articles, le contrôle d’ordonnance et l’historique";
+      return;
+    }
+    detailPanel.hidden = false;
+    detailButton.setAttribute("aria-expanded", "true");
+    detailButton.disabled = true;
+    const user = adminUser;
+    const requestGeneration = generation;
+    try {
+      let detail = detailCache.get(order.id);
+      if (!detail) {
+        detailPanel.replaceChildren(element("p", "loading", "Chargement des détails de commande…"));
+        detail = await requestNexaAdminFunction(user, "nexaAdminPharmacyOrders", "POST", { action: "DETAIL", orderId: order.id });
+        if (adminUser !== user || generation !== requestGeneration) return;
+        detailCache.set(order.id, detail);
+      }
+      detailPanel.replaceChildren(renderDetail(detail));
+      detailButton.textContent = "Masquer les articles, le contrôle d’ordonnance et l’historique";
+    } catch (error) {
+      if (adminUser === user && generation === requestGeneration) {
+        detailPanel.replaceChildren(element("p", "message message--error", error instanceof Error ? error.message : "Les détails de commande ne sont pas accessibles."));
+      }
+    } finally {
+      if (adminUser === user && generation === requestGeneration) detailButton.disabled = false;
+    }
+  });
+  card.append(detailButton, detailPanel);
+  return card;
+}
+
+async function loadPage(reset) {
+  if (!adminUser || loadingPage) return;
+  if (reset) {
+    generation += 1;
+    cursor = "";
+    hasMore = false;
+    loadedCount = 0;
+    detailCache.clear();
+    count.textContent = "0";
+    empty.hidden = true;
+    moreButton.hidden = true;
+    list.replaceChildren();
+    setMessage("");
+  }
+  const requestGeneration = generation;
+  const user = adminUser;
+  const requestCursor = reset ? "" : cursor;
+  loadingPage = true;
+  root.setAttribute("aria-busy", "true");
+  loading.hidden = false;
+  reloadButton.disabled = true;
+  moreButton.disabled = true;
+  try {
+    const payload = await requestNexaAdminFunction(user, "nexaAdminPharmacyOrders", "POST", {
+      action: "LIST",
+      ...(requestCursor ? { cursor: requestCursor } : {}),
+    });
+    if (adminUser !== user || requestGeneration !== generation) return;
+    const orders = Array.isArray(payload.orders) ? payload.orders : [];
+    const fragment = document.createDocumentFragment();
+    for (const order of orders) fragment.append(renderOrder(order));
+    list.append(fragment);
+    loadedCount += orders.length;
+    cursor = typeof payload.nextCursor === "string" ? payload.nextCursor : "";
+    hasMore = payload.hasMore === true && Boolean(cursor);
+    count.textContent = String(loadedCount);
+    moreButton.hidden = !hasMore;
+    empty.hidden = loadedCount > 0;
+    setMessage(loadedCount ? `${loadedCount} commande(s) affichée(s).` : "Aucune commande pharmacie enregistrée.");
+  } catch (error) {
+    if (adminUser === user && requestGeneration === generation) setMessage(error instanceof Error ? error.message : "Les commandes pharmacie ne sont pas accessibles.", true);
+  } finally {
+    if (adminUser === user && requestGeneration === generation) {
+      loadingPage = false;
+      root.removeAttribute("aria-busy");
+      loading.hidden = true;
+      reloadButton.disabled = false;
+      moreButton.disabled = !hasMore;
+    }
+  }
+}
+
+export function loadPharmacyOrdersAdmin(user) {
+  const nextUser = user || null;
+  if (adminUser !== nextUser) {
+    generation += 1;
+    loadingPage = false;
+    adminUser = nextUser;
+    cursor = "";
+    hasMore = false;
+    loadedCount = 0;
+    detailCache.clear();
+  }
+  if (!adminUser || loadingPage) return;
+  return loadPage(true);
+}
+
+export function clearPharmacyOrdersAdmin() {
+  generation += 1;
+  adminUser = null;
+  cursor = "";
+  hasMore = false;
+  loadingPage = false;
+  loadedCount = 0;
+  detailCache.clear();
+  if (list) list.replaceChildren();
+  if (count) count.textContent = "0";
+  if (message) { message.textContent = ""; message.hidden = true; }
+  if (loading) loading.hidden = true;
+  if (empty) empty.hidden = false;
+  if (reloadButton) reloadButton.disabled = false;
+  if (moreButton) { moreButton.hidden = true; moreButton.disabled = true; }
+  if (root) root.removeAttribute("aria-busy");
+}
+
+reloadButton?.addEventListener("click", () => { void loadPage(true); });
+moreButton?.addEventListener("click", () => { if (hasMore) void loadPage(false); });

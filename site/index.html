@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#103e38">
+  <title>Administration | NEXARIS MEDICAL CENTER</title>
+  <meta name="description" content="Console administrative privée NEXARIS MEDICAL CENTER.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="NEXARIS MEDICAL CENTER, administration">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span><strong>NEXARIS</strong><small>MEDICAL CENTER · ADMINISTRATION</small></span>
+    </a>
+    <div id="account-actions" class="account-actions" hidden>
+      <span id="account-label" class="account-label"></span>
+      <button id="sign-out" class="button button--quiet" type="button">Déconnexion</button>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell">
+    <section id="login-panel" class="login-layout" aria-labelledby="login-title">
+      <div class="intro-copy">
+        <p class="eyebrow">Console NEXARIS privée</p>
+        <h1>Gérer les opérations avec soin.</h1>
+        <p>Connectez-vous avec le compte administrateur NEXARIS autorisé. Les droits sont vérifiés par le backend pour chaque opération.</p>
+        <p class="privacy-note">Le navigateur ne lit pas Firestore directement. Les Cloud Functions limitent chaque vue aux données nécessaires à sa tâche.</p>
+      </div>
+      <form id="login-form" class="panel login-panel">
+        <div>
+          <p class="eyebrow">Connexion sécurisée</p>
+          <h2 id="login-title" tabindex="-1">Accéder à l’administration</h2>
+        </div>
+        <label for="email">Adresse e-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" maxlength="254" required>
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <p id="login-error" class="message message--error" role="alert" hidden></p>
+        <p id="login-reset-notice" class="message" role="status" aria-live="polite" hidden></p>
+        <button id="login-submit" class="button button--primary button--wide" type="submit">Se connecter</button>
+        <button id="password-reset" class="button button--quiet" type="button">Mot de passe oublié ?</button>
+      </form>
+    </section>
+
+    <section id="dashboard-panel" hidden aria-labelledby="dashboard-title">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Opérations NEXARIS</p>
+          <h1 id="dashboard-title" tabindex="-1">Console administrative</h1>
+          <p>Suivez les opérations, rendez-vous, paiements et revues. Les accès privilégiés passent par les Cloud Functions NEXA.</p>
+        </div>
+        <button id="refresh-dashboard" class="button button--secondary" type="button">Actualiser</button>
+      </div>
+      <p id="dashboard-message" class="message" role="status" aria-live="polite" hidden></p>
+
+      <section class="panel section-panel" aria-labelledby="overview-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Vue générale</p>
+            <h2 id="overview-title">Indicateurs de la plateforme</h2>
+            <p>Totaux agrégés, sans afficher les comptes ou les dossiers individuels.</p>
+          </div>
+        </div>
+        <p id="overview-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="overview-loading" class="loading" role="status">Chargement des indicateurs…</p>
+        <div id="overview-grid" class="overview-grid" aria-live="polite" aria-busy="false">
+          <article class="overview-card"><span>Patients</span><strong id="overview-patients">—</strong></article>
+          <article class="overview-card"><span>Professionnels</span><strong id="overview-professionals">—</strong></article>
+          <article class="overview-card"><span>Candidatures</span><strong id="overview-applications">—</strong></article>
+          <article class="overview-card"><span>Rendez-vous</span><strong id="overview-appointments">—</strong></article>
+          <article class="overview-card"><span>Commandes</span><strong id="overview-orders">—</strong></article>
+          <article class="overview-card"><span>Offres de diagnostic</span><strong id="overview-offers">—</strong></article>
+          <article class="overview-card"><span>Demandes de visite à domicile historiques</span><strong id="overview-home-visits">—</strong></article>
+          <article class="overview-card"><span>Produits pharmacie</span><strong id="overview-pharmacy-products">—</strong></article>
+          <article class="overview-card"><span>Produits pharmacie à revoir</span><strong id="overview-pharmacy-pending-products">—</strong></article>
+          <article class="overview-card"><span>Commandes pharmacie</span><strong id="overview-pharmacy-orders">—</strong></article>
+          <article class="overview-card"><span>Incidents de paiement ouverts</span><strong id="overview-payment-alerts">—</strong></article>
+        </div>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="account-admin-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Répertoire de comptes</p>
+            <h2 id="account-admin-title">Répertoire des comptes NEXA</h2>
+            <p>Liste paginée de contacts minimaux pour le support. Les fiches publiques des laboratoires et centres d’imagerie peuvent être corrigées avec un motif audité. Aucun renseignement médical n’est inclus.</p>
+          </div>
+          <span id="account-admin-count" class="count-badge">—</span>
+        </div>
+        <div class="account-admin-toolbar">
+          <label for="account-admin-type">Catégorie</label>
+          <select id="account-admin-type">
+            <option value="patients">Patients</option>
+            <option value="providers">Médecins et personnel infirmier</option>
+            <option value="diagnostic-partners">Laboratoires et centres d’imagerie</option>
+          </select>
+        </div>
+        <p id="account-admin-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="account-admin-loading" class="loading" role="status" hidden>Chargement des comptes…</p>
+        <p id="account-admin-empty" class="empty-state" hidden>Aucun compte à afficher.</p>
+        <div id="account-admin-list" class="record-list" aria-live="polite"></div>
+        <div class="appointment-admin-actions">
+          <button id="account-admin-more" class="button button--secondary" type="button" hidden>Charger les comptes suivants</button>
+        </div>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="transaction-fee-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Tarification NEXA</p>
+            <h2 id="transaction-fee-title">Frais de transaction</h2>
+            <p>Définissez le taux ajouté au prix du service. Il s’applique aux paiements MonCash et Wallet NEXA, est attribué à NEXARIS et n’est pas inclus dans un remboursement du prix du service. Chaque type peut avoir son propre taux ou hériter de la règle générale.</p>
+          </div>
+        </div>
+        <p id="transaction-fee-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="transaction-fee-loading" class="loading" role="status">Chargement des taux de transaction…</p>
+        <div id="transaction-fee-settings" class="transaction-fee-settings"></div>
+        <div class="nursing-settings-actions">
+          <button id="save-transaction-fees" class="button button--primary" type="button" disabled>Enregistrer les taux</button>
+        </div>
+        <p class="section-note">Les changements concernent les nouveaux paiements; les paiements déjà créés gardent le montant enregistré. Les nouveaux paiements infirmiers utilisent la politique de frais soins infirmiers, distincte des commissions professionnelles.</p>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="professional-commission-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Réglages préparatoires</p>
+            <h2 id="professional-commission-title">Commissions par type de service</h2>
+            <p>Enregistrez les taux quand NEXA les aura définis. Aucun taux n’est prérempli. Ces valeurs restent préparatoires et ne modifient ni les paiements, ni les portefeuilles, ni les versements.</p>
+          </div>
+        </div>
+        <p id="professional-commission-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="professional-commission-loading" class="loading" role="status">Chargement des taux de commission…</p>
+        <div id="professional-commission-settings" class="transaction-fee-settings"></div>
+        <div class="nursing-settings-actions">
+          <button id="save-professional-commissions" class="button button--primary" type="button" disabled>Enregistrer les taux</button>
+        </div>
+        <p class="section-note">Avant tout calcul ou versement, NEXA doit encore définir l’assiette de la commission, son échéance et la réserve éventuelle. Un champ vide signifie qu’aucun taux n’est défini.</p>
+      </section>
+
+      <section id="diagnostic-results-admin-panel" class="panel section-panel" aria-labelledby="diagnostic-results-admin-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
+            <h2 id="diagnostic-results-admin-title">Revue des résultats médicaux</h2>
+            <p>Examinez chaque fichier privé avant de valider, de demander une correction ou de transmettre le résultat au patient.</p>
+          </div>
+          <button id="diagnostic-results-reload" class="button button--secondary" type="button">Actualiser les résultats</button>
+        </div>
+        <p id="diagnostic-results-admin-message" class="message" role="status" aria-live="polite" hidden></p>
+        <div id="diagnostic-results-queues" class="admin-diagnostic-queues" aria-live="polite"></div>
+      </section>
+
+      <section id="diagnostic-orders-admin-panel" class="panel section-panel" aria-labelledby="diagnostic-orders-admin-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
+            <h2 id="diagnostic-orders-admin-title">Commandes de laboratoire et d’imagerie</h2>
+            <p>Suivez les commandes, leurs états et les montants. Cette vue n’affiche aucune identité patient ni aucun détail d’examen.</p>
+          </div>
+          <button id="diagnostic-orders-reload" class="button button--secondary" type="button">Actualiser les commandes</button>
+        </div>
+        <div class="diagnostic-orders-controls">
+          <label for="diagnostic-orders-type">Service</label>
+          <select id="diagnostic-orders-type">
+            <option value="all">Tous les services</option>
+            <option value="laboratory">Nexa - Lab</option>
+            <option value="imaging">Nexa - Imaging</option>
+          </select>
+        </div>
+        <p id="diagnostic-orders-message" class="message" role="status" aria-live="polite" hidden></p>
+        <div id="diagnostic-orders-list" class="record-list" aria-live="polite"></div>
+        <button id="diagnostic-orders-more" class="button button--secondary" type="button" hidden>Charger les commandes suivantes</button>
+      </section>
+
+      <section id="diagnostic-contracts-admin-panel" class="panel section-panel" aria-labelledby="diagnostic-contracts-admin-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
+            <h2 id="diagnostic-contracts-admin-title">Justificatifs contractuels des partenaires</h2>
+            <p>Les documents restent privés. Chaque fichier doit être analysé et marqué CLEAN avant d’être conservé ou ouvert.</p>
+          </div>
+          <button id="diagnostic-contracts-reload" class="button button--secondary" type="button">Actualiser</button>
+        </div>
+        <p id="diagnostic-contracts-message" class="message" role="status" aria-live="polite" hidden></p>
+        <div class="diagnostic-contracts-controls">
+          <label for="diagnostic-contracts-provider">Partenaire diagnostic</label>
+          <select id="diagnostic-contracts-provider" required disabled>
+            <option value="">Chargement des laboratoires et centres d’imagerie…</option>
+          </select>
+          <button id="diagnostic-contracts-more-providers" class="button button--secondary" type="button" hidden>Charger d’autres partenaires</button>
+          <p id="diagnostic-contracts-provider-summary" class="section-note" aria-live="polite"></p>
+        </div>
+        <form id="diagnostic-contracts-upload-form" class="diagnostic-contracts-upload" hidden>
+          <label for="diagnostic-contracts-file">Ajouter un justificatif (PDF, JPG ou PNG · 10 Mio maximum)</label>
+          <input id="diagnostic-contracts-file" type="file" accept="application/pdf,image/jpeg,image/png" required>
+          <button id="diagnostic-contracts-upload" class="button button--primary" type="submit" disabled>Analyser et enregistrer</button>
+        </form>
+        <p id="diagnostic-contracts-loading" class="loading" role="status" hidden>Chargement des justificatifs…</p>
+        <p id="diagnostic-contracts-empty" class="empty-state" hidden>Aucun justificatif enregistré pour ce partenaire.</p>
+        <div id="diagnostic-contracts-list" class="record-list" aria-live="polite"></div>
+      </section>
+
+      <section id="diagnostic-offers-admin-panel" class="panel section-panel" aria-labelledby="diagnostic-offers-admin-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
+            <h2 id="diagnostic-offers-admin-title">Offres de laboratoire et d’imagerie</h2>
+            <p>Vérifiez et publiez les offres des partenaires. Les règles de dépôt des résultats s’appliquent aux nouvelles commandes; les commandes existantes gardent leurs exigences initiales.</p>
+          </div>
+          <div class="diagnostic-offer-heading-actions">
+            <span id="diagnostic-offer-count" class="count-badge">—</span>
+            <button id="diagnostic-offer-reload" class="button button--secondary" type="button">Actualiser les offres</button>
+          </div>
+        </div>
+        <p id="diagnostic-offer-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="diagnostic-offer-loading" class="loading" role="status" hidden>Chargement des offres…</p>
+        <p id="diagnostic-offer-empty" class="empty-state" hidden>Aucune offre en attente ou publiée à examiner.</p>
+        <div id="diagnostic-offer-list" class="record-list" aria-live="polite"></div>
+        <button id="diagnostic-offer-more" class="button button--secondary" type="button" hidden>Charger la suite des offres</button>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="home-visit-review-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Care · Contrôle des missions</p>
+            <h2 id="home-visit-review-title">Visites à vérifier</h2>
+            <p>Cette file contient les visites où le patient a signalé un écart d’identité ou de réalisation. Après examen au cas par cas, NEXA peut autoriser la clôture par code ou créditer le prix du service au Wallet. Elle n’affiche ni adresse, ni commentaire médical, ni signature.</p>
+          </div>
+          <span id="home-visit-review-count" class="count-badge">—</span>
+        </div>
+        <p id="home-visit-review-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="home-visit-review-loading" class="loading" role="status">Chargement des visites à vérifier…</p>
+        <p id="home-visit-review-empty" class="empty-state" hidden>Aucune visite n’attend une vérification.</p>
+        <div id="home-visit-review-list" class="record-list" aria-live="polite"></div>
+        <p id="home-visit-review-pagination-status" class="section-note" role="status" aria-live="polite" hidden></p>
+        <button id="home-visit-review-more" class="button button--secondary" type="button" hidden disabled>Charger la suite des visites</button>
+        <p class="section-note">Un remboursement en espèces suit uniquement une demande du patient et le traitement manuel de l’administration. Les frais de transaction ne sont jamais remboursés.</p>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="nursing-visit-review-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Care · Soins infirmiers</p>
+            <h2 id="nursing-visit-review-title">Prestations infirmières à vérifier</h2>
+            <p>Examinez chaque signalement. Vous pouvez autoriser la clôture par code ou approuver le crédit Wallet du prix total de la période. Les adresses, commentaires libres et signatures ne sont pas affichés.</p>
+          </div>
+          <button id="nursing-visit-review-reload" class="button button--quiet" type="button">Actualiser la file</button>
+          <span id="nursing-visit-review-count" class="count-badge">—</span>
+        </div>
+        <p id="nursing-visit-review-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="nursing-visit-review-loading" class="loading" role="status">Chargement des prestations à vérifier…</p>
+        <p id="nursing-visit-review-empty" class="empty-state" hidden>Aucune prestation infirmière n’attend une vérification.</p>
+        <div id="nursing-visit-review-list" class="record-list" aria-live="polite"></div>
+        <button id="nursing-visit-review-more" class="button button--quiet" type="button" hidden>Afficher les prestations suivantes</button>
+        <p class="section-note">Un remboursement en espèces suit uniquement une demande du patient et se traite dans les incidents de règlement. Les frais de transaction ne sont jamais remboursés.</p>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="appointment-admin-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Suivi opérationnel et financier</p>
+            <h2 id="appointment-admin-title">Rendez-vous</h2>
+            <p>Consultez les statuts, les horaires et le détail du prix du service, des frais de transaction et du total. Cette liste ne montre aucun contenu clinique et ne permet pas de modifier les rendez-vous.</p>
+          </div>
+          <span id="appointment-admin-count" class="count-badge">—</span>
+        </div>
+        <p id="appointment-admin-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="appointment-admin-loading" class="loading" role="status" hidden>Chargement des rendez-vous…</p>
+        <p id="appointment-admin-empty" class="empty-state" hidden>Aucun rendez-vous à afficher.</p>
+        <div id="appointment-admin-list" class="record-list" aria-live="polite"></div>
+        <div class="appointment-admin-actions">
+          <button id="appointment-admin-more" class="button button--secondary" type="button" hidden>Charger les rendez-vous suivants</button>
+        </div>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="admin-audit-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Traçabilité NEXA</p>
+            <h2 id="admin-audit-title">Journal administratif</h2>
+            <p>Les événements sont présentés sans motif libre, note clinique ni contenu de formulaire.</p>
+          </div>
+          <span id="admin-audit-count" class="count-badge">—</span>
+        </div>
+        <p id="admin-audit-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="admin-audit-loading" class="loading" role="status" hidden>Chargement du journal administratif…</p>
+        <p id="admin-audit-empty" class="empty-state" hidden>Aucun événement administratif à afficher.</p>
+        <div id="admin-audit-list" class="record-list" aria-live="polite"></div>
+        <div class="appointment-admin-actions">
+          <button id="admin-audit-more" class="button button--secondary" type="button" hidden>Charger les événements suivants</button>
+        </div>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="clinical-audit-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Accès aux données cliniques</p>
+            <h2 id="clinical-audit-title">Journal des accès cliniques</h2>
+            <p>Cette vue affiche l’acteur, l’action, la date et les références techniques nécessaires à l’audit. Elle ne renvoie ni nom de patient ni contenu médical.</p>
+          </div>
+          <span id="clinical-audit-count" class="count-badge">—</span>
+        </div>
+        <p id="clinical-audit-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="clinical-audit-loading" class="loading" role="status" hidden>Chargement des accès cliniques…</p>
+        <p id="clinical-audit-empty" class="empty-state" hidden>Aucun accès clinique à afficher.</p>
+        <div id="clinical-audit-list" class="record-list" aria-live="polite"></div>
+        <div class="appointment-admin-actions">
+          <button id="clinical-audit-more" class="button button--secondary" type="button" hidden>Charger les événements suivants</button>
+        </div>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="wallet-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Remboursement par défaut</p>
+            <h2 id="wallet-title">Crédits au portefeuille NEXA</h2>
+            <p>Avant le crédit, confirmez qu’aucun remboursement externe n’a déjà été fait. NEXA crédite le prix du service seulement.</p>
+          </div>
+          <span id="wallet-count" class="count-badge">—</span>
+        </div>
+        <p id="wallet-loading" class="loading" role="status">Chargement des remboursements…</p>
+        <p id="wallet-empty" class="empty-state" hidden>Aucun remboursement Wallet à traiter.</p>
+        <div id="wallet-list" class="record-list"></div>
+        <p id="wallet-more-status" class="message" role="status" aria-live="polite" hidden></p>
+        <div class="appointment-admin-actions">
+          <button id="wallet-load-more" class="button button--secondary" type="button" hidden>Charger la suite de la file</button>
+        </div>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="alerts-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Traitement manuel</p>
+            <h2 id="alerts-title">Incidents de paiement</h2>
+            <p>Cette file sert au suivi des paiements reçus sans créneau actif et aux remboursements manuels déjà réalisés. NEXA ne lance aucun remboursement MonCash.</p>
+          </div>
+          <span id="alerts-count" class="count-badge">—</span>
+        </div>
+        <p id="alerts-loading" class="loading" role="status">Chargement des incidents…</p>
+        <p id="alerts-empty" class="empty-state" hidden>Aucun incident de paiement à suivre.</p>
+        <div id="alerts-list" class="record-list"></div>
+        <p id="alerts-more-status" class="message" role="status" aria-live="polite" hidden></p>
+        <div class="appointment-admin-actions">
+          <button id="alerts-load-more" class="button button--secondary" type="button" hidden>Charger la suite des incidents</button>
+        </div>
+      </section>
+
+        <section class="panel section-panel" aria-labelledby="pharmacy-products-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Nexa - Pharma · Publication</p>
+              <h2 id="pharmacy-products-title">Produits en attente de revue</h2>
+              <p>Vérifiez la fiche, la catégorie, les lots vendables, le stock et les modalités de remise avant de publier un médicament dans le catalogue.</p>
+            </div>
+            <span id="pharmacy-product-count" class="count-badge">—</span>
+          </div>
+          <p id="pharmacy-product-message" class="message" role="status" aria-live="polite" hidden></p>
+          <p id="pharmacy-product-loading" class="loading" role="status">Chargement des fiches pharmacie…</p>
+          <p id="pharmacy-product-empty" class="empty-state" hidden>Aucun produit à examiner.</p>
+          <div id="pharmacy-product-list" class="record-list"></div>
+          <p id="pharmacy-product-more-status" class="message" role="status" aria-live="polite" hidden></p>
+          <button id="pharmacy-product-more" class="button button--secondary" type="button" hidden>Charger les produits suivants</button>
+        </section>
+
+      <section id="pharmacy-orders-admin-panel" class="panel section-panel" aria-labelledby="pharmacy-orders-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Pharma · Commandes</p>
+            <h2 id="pharmacy-orders-title">Commandes pharmacie</h2>
+            <p>Suivez les états opérationnels et financiers. Les articles détaillés, le contrôle limité du lien d’ordonnance et l’historique ne sont ouverts qu’à la demande; le contenu médical et l’identité du patient ne sont pas affichés.</p>
+          </div>
+          <div class="pharmacy-orders-heading-actions">
+            <span id="pharmacy-orders-count" class="count-badge">—</span>
+            <button id="pharmacy-orders-reload" class="button button--secondary" type="button">Actualiser</button>
+          </div>
+        </div>
+        <p id="pharmacy-orders-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="pharmacy-orders-loading" class="loading" role="status" hidden>Chargement des commandes pharmacie…</p>
+        <p id="pharmacy-orders-empty" class="empty-state" hidden>Aucune commande pharmacie enregistrée.</p>
+        <div id="pharmacy-orders-list" class="record-list" aria-live="polite"></div>
+        <button id="pharmacy-orders-more" class="button button--secondary" type="button" hidden>Charger les commandes précédentes</button>
+      </section>
+
+      <section id="pharmacy-report-panel" class="panel section-panel" aria-labelledby="pharmacy-report-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Pharma · Synthèse</p>
+            <h2 id="pharmacy-report-title">Rapport opérationnel</h2>
+            <p>Vue agrégée sans identité patient, adresse, ordonnance ni détail médical. Les paiements initiaux et remboursements sont séparés; aucune commission ni somme due aux partenaires n’est calculée.</p>
+          </div>
+        </div>
+        <form id="pharmacy-report-form" class="pharmacy-report-form">
+          <label>Du <input id="pharmacy-report-from" name="from" type="datetime-local" required></label>
+          <label>Au <input id="pharmacy-report-to" name="to" type="datetime-local" required></label>
+          <button id="pharmacy-report-submit" class="button button--secondary" type="submit">Afficher le rapport</button>
+        </form>
+        <p id="pharmacy-report-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="pharmacy-report-loading" class="loading" role="status" hidden>Calcul du rapport pharmacie…</p>
+        <div id="pharmacy-report-content" aria-live="polite"></div>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="pharmacy-inventory-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Pharma · Stock et sécurité</p>
+            <h2 id="pharmacy-inventory-title">Inventaire et alertes de lots</h2>
+            <p>Les alertes signalent les ruptures, les stocks bas, les écarts de stock, les lots expirés et les échéances à 30 jours, 60 jours ou au seuil stocké sur la fiche (90 jours par défaut). Lancez l’analyse complète pour parcourir tout l’inventaire, au-delà des produits affichés.</p>
+          </div>
+          <span id="pharmacy-inventory-count" class="count-badge">—</span>
+        </div>
+        <p id="pharmacy-inventory-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="pharmacy-inventory-loading" class="loading" role="status" hidden>Chargement de l’inventaire pharmacie…</p>
+        <h3>Alertes d’inventaire</h3>
+        <div class="form-actions">
+          <button id="pharmacy-alerts-scan" class="button button--secondary" type="button">Analyser tout l’inventaire</button>
+        </div>
+        <p id="pharmacy-alert-scan-status" class="section-note" role="status" aria-live="polite"></p>
+        <div id="pharmacy-alert-summary" class="pharmacy-alert-summary" aria-live="polite" hidden></div>
+        <h3>Alertes enregistrées</h3>
+        <p>Une analyse complète conserve l’état de chaque alerte. Les alertes disparues sont marquées comme résolues; les alertes actives peuvent être acquittées et restent consultables.</p>
+        <div class="form-actions">
+          <label for="pharmacy-persistent-alert-status">Afficher</label>
+          <select id="pharmacy-persistent-alert-status">
+            <option value="OPEN">À traiter</option>
+            <option value="ACKNOWLEDGED">Acquittées</option>
+            <option value="RESOLVED">Résolues</option>
+            <option value="ALL">Toutes</option>
+          </select>
+          <span id="pharmacy-persistent-alert-count" class="count-badge">0</span>
+        </div>
+        <p id="pharmacy-persistent-alert-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="pharmacy-persistent-alert-loading" class="loading" role="status" hidden>Chargement des alertes enregistrées…</p>
+        <p id="pharmacy-persistent-alert-empty" class="empty-state" hidden>Aucune alerte dans cette vue.</p>
+        <div id="pharmacy-persistent-alert-list" class="record-list"></div>
+        <div class="form-actions">
+          <button id="pharmacy-persistent-alert-more" class="button button--secondary" type="button" hidden>Charger les alertes suivantes</button>
+        </div>
+        <h3>Détails pour les produits affichés</h3>
+        <p id="pharmacy-alerts-empty" class="empty-state" hidden>Aucune alerte pour les produits affichés.</p>
+        <div id="pharmacy-alert-list" class="record-list"></div>
+        <h3>Produits et lots</h3>
+        <p id="pharmacy-inventory-empty" class="empty-state" hidden>Aucun produit pharmacie enregistré.</p>
+        <div id="pharmacy-inventory-list" class="record-list"></div>
+        <div class="form-actions">
+          <button id="pharmacy-inventory-more" class="button button--secondary" type="button" hidden>Charger les produits suivants</button>
+        </div>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="pharmacy-movements-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Pharma · Traçabilité</p>
+            <h2 id="pharmacy-movements-title">Mouvements de stock récents</h2>
+            <p>Journalisez les réceptions, retenues, ventes, libérations et décisions de quarantaine sans afficher de données patient.</p>
+          </div>
+          <span id="pharmacy-movements-count" class="count-badge">—</span>
+        </div>
+        <p id="pharmacy-movements-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="pharmacy-movements-loading" class="loading" role="status" hidden>Chargement des mouvements…</p>
+        <p id="pharmacy-movements-empty" class="empty-state" hidden>Aucun mouvement de stock enregistré.</p>
+        <div id="pharmacy-movements-list" class="record-list"></div>
+        <div class="form-actions">
+          <button id="pharmacy-movements-more" class="button button--secondary" type="button" hidden>Charger les mouvements précédents</button>
+        </div>
+      </section>
+
+        <section class="panel section-panel nursing-admin-panel" aria-labelledby="nursing-settings-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Care · Soins infirmiers</p>
+            <h2 id="nursing-settings-title">Périodes, zones et tarifs</h2>
+            <p>Configurez les blocs en heure locale d’Haïti. AM couvre lundi–vendredi, 08:00–16:00; PM couvre 16:00–08:00 le lendemain; Week-end couvre samedi 08:00–lundi 08:00. Les tarifs sont le total de la période choisie.</p>
+          </div>
+        </div>
+        <p id="nursing-settings-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="nursing-settings-loading" class="loading" role="status">Chargement des règles infirmières…</p>
+        <div id="nursing-period-rules" class="nursing-period-rules"></div>
+        <label class="nursing-booking-mode" for="nursing-booking-mode">Organisation des visites pendant la période
+          <select id="nursing-booking-mode" required>
+            <option value="">Choisissez une modalité</option>
+            <option value="ONE_VISIT">Une visite pendant la période</option>
+            <option value="MULTIPLE_VISITS">Plusieurs visites pendant la période</option>
+            <option value="COORDINATE_AFTER_BOOKING">Modalités convenues après réservation</option>
+          </select>
+        </label>
+        <p class="section-note">Ce choix est global pour les nouvelles réservations infirmières. Il est enregistré dans chaque réservation et ne change pas si vous modifiez le réglage plus tard. Le patient verra la modalité avant paiement; le tarif reste le prix total de la période.</p>
+        <div id="nursing-zone-list" class="nursing-zone-list"></div>
+        <div class="nursing-settings-actions">
+          <button id="add-nursing-zone" class="button button--secondary" type="button">Ajouter une zone</button>
+          <button id="save-nursing-settings" class="button button--primary" type="button">Enregistrer périodes, modalités, zones et tarifs</button>
+        </div>
+        <p class="section-note">Aucun tarif n’est prédéfini; une zone ou un bloc sans tarif reste indisponible. Les commissions et retraits professionnels ne sont pas configurés ici.</p>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="doctor-applications-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Care · Affiliation professionnelle</p>
+            <h2 id="doctor-applications-title">Candidatures médecins</h2>
+            <p>Vérifiez l’identité et les qualifications médicales avant d’activer et publier un profil médecin. Confirmez également le tarif de consultation retenu.</p>
+          </div>
+          <span id="doctor-application-count" class="count-badge">—</span>
+        </div>
+        <p id="doctor-application-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="doctor-application-loading" class="loading" role="status">Chargement des candidatures médecins…</p>
+        <p id="doctor-application-empty" class="empty-state" hidden>Aucune candidature médecin à examiner.</p>
+        <div id="doctor-application-list" class="record-list"></div>
+        <button id="doctor-application-more" class="button button--secondary" type="button" hidden>Charger la suite des candidatures</button>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="doctor-photo-review-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Care · Contrôle NEXARIS</p>
+            <h2 id="doctor-photo-review-title">Photos de profils médecins</h2>
+            <p>Vérifiez le consentement et la photo avant de rendre le profil visible dans le répertoire public.</p>
+          </div>
+          <span id="doctor-photo-count" class="count-badge">—</span>
+        </div>
+        <p id="doctor-photo-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="doctor-photo-loading" class="loading" role="status" hidden>Chargement des photos médecins…</p>
+        <p id="doctor-photo-empty" class="empty-state" hidden>Aucune photo de profil médecin à examiner.</p>
+        <div id="doctor-photo-list" class="record-list"></div>
+        <button id="doctor-photo-more" class="button button--secondary" type="button" hidden>Charger la suite des photos</button>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="nursing-applications-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Affiliation professionnelle</p>
+            <h2 id="nursing-applications-title">Candidatures infirmières</h2>
+            <p>Vérifiez l’identité et les qualifications déclarées avant d’activer un profil infirmier. L’approbation ne publie pas le profil de service.</p>
+          </div>
+          <span id="nursing-application-count" class="count-badge">—</span>
+        </div>
+        <p id="nursing-application-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="nursing-application-loading" class="loading" role="status">Chargement des candidatures infirmières…</p>
+        <p id="nursing-application-empty" class="empty-state" hidden>Aucune candidature infirmière à examiner.</p>
+        <div id="nursing-application-list" class="record-list"></div>
+        <button id="nursing-application-more" class="button button--secondary" type="button" hidden>Charger la suite des candidatures</button>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="partner-applications-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Pharma · Lab · Imaging</p>
+            <h2 id="partner-applications-title">Candidatures des établissements partenaires</h2>
+            <p>Examinez les coordonnées des pharmacies, laboratoires et centres d’imagerie avant d’activer leur profil NEXA.</p>
+          </div>
+          <span id="partner-application-count" class="count-badge">—</span>
+        </div>
+        <p id="partner-application-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="partner-application-loading" class="loading" role="status">Chargement des candidatures partenaires…</p>
+        <p id="partner-application-empty" class="empty-state" hidden>Aucune candidature partenaire à examiner.</p>
+        <div id="partner-application-list" class="record-list"></div>
+        <button id="partner-application-more" class="button button--secondary" type="button" hidden>Charger la suite des candidatures</button>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="nursing-review-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Contrôle NEXARIS</p>
+            <h2 id="nursing-review-title">Profils infirmiers à examiner</h2>
+            <p>Vérifiez que les soins choisis correspondent aux qualifications validées. Après cette revue, le profil est publié dans le répertoire infirmier; la réservation dépend des semaines, tarifs et modalités configurés.</p>
+          </div>
+          <span id="nursing-profile-count" class="count-badge">—</span>
+        </div>
+        <p id="nursing-review-loading" class="loading" role="status">Chargement des profils infirmiers…</p>
+        <p id="nursing-review-empty" class="empty-state" hidden>Aucun profil infirmier à examiner.</p>
+        <div id="nursing-profile-list" class="record-list"></div>
+        <button id="nursing-profile-more" class="button button--secondary" type="button" hidden>Charger la suite des profils</button>
+      </section>
+      <section id="lab-support-admin-panel" class="panel section-panel" aria-labelledby="lab-support-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Partenaires Nexa - Lab</p>
+            <h2 id="lab-support-title">Support laboratoire</h2>
+            <p>Répondez aux demandes non médicales et mettez à jour leur statut. Les échanges sont journalisés. Ne copiez aucun renseignement patient ou clinique dans une réponse.</p>
+          </div>
+          <button id="lab-support-reload" class="button button--secondary" type="button">Actualiser la file</button>
+        </div>
+        <p id="lab-support-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="lab-support-loading" class="loading" role="status" hidden>Chargement des tickets…</p>
+        <p id="lab-support-empty" class="empty-state" hidden>Aucun ticket de laboratoire.</p>
+        <div id="lab-support-list" class="record-list" aria-live="polite"></div>
+      </section>
+      <p class="footer-note">Les actions sensibles sont authentifiées, limitées au rôle administrateur et inscrites dans le journal NEXA.</p>
+    </section>
+  </main>
+  <footer class="site-footer">© <span id="current-year"></span> NEXARIS MEDICAL CENTER</footer>
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>

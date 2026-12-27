@@ -1,0 +1,277 @@
+:root {
+  color-scheme: light;
+  --ink: #173b35;
+  --muted: #607a73;
+  --brand: #103e38;
+  --brand-strong: #0b6656;
+  --line: #dce8e2;
+  --surface: #fff;
+  --canvas: #f3f8f6;
+  --warning: #815700;
+  --warning-bg: #fff8e8;
+  --danger: #8a3330;
+  --danger-bg: #fff3f1;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+* { box-sizing: border-box; }
+body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--canvas); }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+.skip-link { position: absolute; z-index: 4; top: .5rem; left: .5rem; padding: .7rem; transform: translateY(-160%); border-radius: .5rem; color: #fff; background: var(--brand); }
+.skip-link:focus { transform: translateY(0); }
+.topbar { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem clamp(1rem,4vw,3rem); border-bottom: 1px solid var(--line); background: #fff; }
+.brand { display: inline-flex; align-items: center; gap: .75rem; color: var(--ink); text-decoration: none; }
+.brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: var(--brand); font-size: 1.05rem; font-weight: 900; }
+.brand strong,.brand small { display: block; }
+.brand strong { font-size: .9rem; letter-spacing: .04em; }
+.brand small { margin-top: .2rem; color: var(--muted); font-size: .61rem; font-weight: 800; letter-spacing: .1em; }
+.account-actions { display: flex; align-items: center; gap: .8rem; }
+.account-label { max-width: 24ch; overflow: hidden; color: var(--muted); font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; }
+.page-shell { width: min(1160px,calc(100% - 2rem)); margin: 0 auto; padding: clamp(2rem,5vw,4rem) 0 4rem; }
+.login-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(300px,.7fr); align-items: center; gap: clamp(2rem,7vw,6rem); max-width: 1000px; margin: 3rem auto; }
+.intro-copy h1,.page-heading h1 { margin: 0; color: #153c36; font-size: clamp(2rem,5vw,3.7rem); line-height: 1.06; letter-spacing: -.045em; }
+.intro-copy > p:not(.eyebrow),.page-heading > div > p:not(.eyebrow) { max-width: 42rem; color: var(--muted); font-size: 1rem; line-height: 1.7; }
+.eyebrow { margin: 0 0 .65rem; color: var(--brand-strong); font-size: .69rem; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+.privacy-note { margin-top: 1.5rem; padding-left: .9rem; border-left: 3px solid #81b8a4; font-size: .86rem !important; }
+.panel { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 15px 42px rgba(22,62,53,.07); }
+.login-panel { display: grid; gap: .8rem; padding: clamp(1.25rem,4vw,2rem); }
+.login-panel h2,.section-heading h2 { margin: 0; color: #1b443b; font-size: clamp(1.2rem,2.7vw,1.65rem); }
+.login-panel label,.alert-form label { color: #365c52; font-size: .82rem; font-weight: 750; }
+.login-panel input,.alert-form input,.alert-form select,.alert-form textarea { width: 100%; min-height: 44px; padding: .65rem .75rem; border: 1px solid #cbdcd5; border-radius: 9px; color: var(--ink); background: #fff; }
+.alert-form textarea { min-height: 88px; resize: vertical; }
+.login-panel input:focus-visible,.alert-form input:focus-visible,.alert-form select:focus-visible,.alert-form textarea:focus-visible,.button:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: .62rem .95rem; border: 1px solid transparent; border-radius: 9px; font-size: .82rem; font-weight: 800; transition: background .15s ease,transform .15s ease; }
+.button:hover { transform: translateY(-1px); }
+.button:disabled { opacity: .58; cursor: wait; transform: none; }
+.button--primary { color: #fff; background: var(--brand); }
+.button--primary:hover { background: #0b332e; }
+.button--secondary { border-color: #cbded5; color: #244d43; background: #fff; }
+.button--secondary:hover { background: #f5faf7; }
+.button--quiet { border-color: transparent; color: var(--brand-strong); background: transparent; }
+.button--danger { color: #fff; background: #8a3c33; }
+.button--wide { width: 100%; margin-top: .4rem; }
+.page-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.5rem; }
+.page-heading h1 { font-size: clamp(1.9rem,4vw,3rem); }
+.page-heading > div > p:not(.eyebrow) { margin-bottom: 0; font-size: .9rem; }
+.section-panel { margin-top: 1.25rem; padding: clamp(1rem,3vw,1.6rem); }
+.overview-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .7rem; }
+.overview-card { display: grid; gap: .35rem; min-width: 0; padding: .85rem; border: 1px solid #e0eae5; border-radius: 11px; background: #fcfefd; }
+.overview-card span { color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.overview-card strong { color: var(--brand); font-size: clamp(1.15rem,2.5vw,1.65rem); overflow-wrap: anywhere; }
+.account-admin-toolbar { display: flex; align-items: center; gap: .65rem; margin-bottom: .8rem; color: #365c52; font-size: .82rem; font-weight: 750; }
+.account-admin-toolbar select { min-height: 42px; padding: .55rem .7rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; }
+.account-admin-toolbar select:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.diagnostic-center-editor { display: grid; gap: .8rem; padding-top: .9rem; border-top: 1px solid #e0eae5; }
+.diagnostic-center-editor__form { display: grid; gap: .85rem; }
+.diagnostic-center-editor__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.diagnostic-center-editor__field { display: grid; gap: .35rem; min-width: 0; color: #365c52; font-size: .8rem; font-weight: 750; }
+.diagnostic-center-editor__field :is(input,textarea,select) { box-sizing: border-box; width: 100%; min-height: 42px; padding: .6rem .7rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; font-weight: 400; }
+.diagnostic-center-editor__field textarea { min-height: 76px; resize: vertical; }
+.diagnostic-center-editor__field :is(input,textarea,select):focus-visible,.diagnostic-center-editor button:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.diagnostic-center-editor__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.2rem; margin-bottom: 1.1rem; }
+.section-heading p:not(.eyebrow) { max-width: 64rem; margin: .55rem 0 0; color: var(--muted); font-size: .86rem; line-height: 1.6; }
+.count-badge { min-width: 2.4rem; min-height: 2.4rem; display: grid; place-items: center; border: 1px solid #cfe3da; border-radius: 50%; color: var(--brand-strong); background: #f0f8f4; font-size: .85rem; font-weight: 850; }
+.loading,.empty-state { margin: 0; padding: 1rem; border-radius: 10px; color: var(--muted); background: #f5f9f7; font-size: .86rem; }
+.record-list { display: grid; gap: .9rem; }
+.record-card { display: grid; gap: 1rem; min-width: 0; padding: 1rem; border: 1px solid #e0eae5; border-radius: 12px; background: #fcfefd; }
+.record-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.record-card h3 { margin: 0; color: #244b41; font-size: 1rem; }
+.record-card__meta,.record-card__amount { margin: .4rem 0 0; color: var(--muted); font-size: .82rem; line-height: 1.5; overflow-wrap: anywhere; }
+.record-card__amount { color: #265b4e; font-weight: 800; }
+.record-card__warning { margin: 0; padding: .7rem .8rem; border-radius: 8px; color: var(--warning); background: var(--warning-bg); font-size: .82rem; line-height: 1.5; }
+.alert-form { display: grid; gap: .75rem; padding-top: .85rem; border-top: 1px solid #e4ede8; }
+.alert-form label { display: grid; gap: .4rem; }
+.confirm-row { display: flex !important; grid-template-columns: 18px 1fr; align-items: flex-start; gap: .65rem !important; color: #4c6b62 !important; font-weight: 600 !important; line-height: 1.5; }
+.confirm-row input { width: 18px; min-height: 18px; margin: .1rem 0 0; accent-color: var(--brand-strong); }
+.form-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.message { margin: 0 0 1rem; padding: .85rem 1rem; border: 1px solid #cfe3da; border-radius: 10px; color: #315d50; background: #eff8f3; font-size: .86rem; line-height: 1.5; }
+.message--error { border-color: #f0d0d0; color: var(--danger); background: var(--danger-bg); }
+.site-footer { padding: 1.4rem 1rem; border-top: 1px solid var(--line); color: #688079; background: #fff; text-align: center; font-size: .75rem; }
+.footer-note { margin: 1.2rem 0 0; color: #71857f; text-align: center; font-size: .78rem; line-height: 1.55; }
+.nursing-period-rules { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; }
+.nursing-period-rule,.nursing-period-days { min-width: 0; margin: 0; padding: .9rem; border: 1px solid var(--line); border-radius: 11px; }
+.nursing-period-rule > legend,.nursing-period-days > legend { padding: 0 .25rem; color: #244d43; font-size: .86rem; font-weight: 850; }
+.nursing-period-time-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; margin-top: .7rem; }
+.nursing-period-time-fields label,.nursing-zone-fields label,.nursing-review-card > label { display: grid; gap: .35rem; color: #365c52; font-size: .77rem; font-weight: 750; }
+.nursing-period-time-fields input,.nursing-period-time-fields select,.nursing-zone-fields input,.nursing-review-card textarea { width: 100%; min-width: 0; min-height: 42px; padding: .55rem .65rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; }
+.nursing-period-days { margin-top: .7rem; padding: .6rem; }
+.nursing-booking-mode { display: grid; gap: .4rem; max-width: 560px; margin-top: 1rem; color: #365c52; font-size: .82rem; font-weight: 750; }
+.nursing-booking-mode select { width: 100%; min-height: 44px; padding: .55rem .65rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; }
+.nursing-booking-mode select:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.nursing-day-list { display: flex; flex-wrap: wrap; gap: .35rem .65rem; }
+.nursing-day-list label { display: inline-flex; align-items: center; gap: .3rem; color: #4c6b62; font-size: .75rem; }
+.nursing-day-list input,.nursing-zone-heading input { accent-color: var(--brand-strong); }
+.nursing-zone-list { display: grid; gap: .7rem; margin-top: 1rem; }
+.nursing-zone-card { min-width: 0; padding: .9rem; border: 1px solid #e0eae5; border-radius: 11px; background: #fcfefd; }
+.nursing-zone-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .7rem; color: #244b41; }
+.nursing-zone-fields { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .65rem; }
+.nursing-settings-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+.section-note { margin: .7rem 0 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.transaction-fee-settings { display: grid; gap: .75rem; }
+.transaction-fee-card { min-width: 0; margin: 0; padding: 1rem; border: 1px solid #dce8e2; border-radius: 12px; background: #fcfefd; }
+.transaction-fee-card legend { padding: 0 .3rem; color: #244d43; font-size: .93rem; font-weight: 850; }
+.transaction-fee-card > p { margin: .2rem 0 .75rem; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.transaction-fee-fields { display: grid; grid-template-columns: minmax(180px, .7fr) minmax(230px, 1.3fr); align-items: end; gap: .8rem; }
+.transaction-fee-fields > label:not(.confirm-row) { display: grid; gap: .35rem; color: #365c52; font-size: .78rem; font-weight: 750; }
+.transaction-fee-fields input[type="number"] { width: 100%; min-height: 42px; padding: .55rem .65rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; }
+.transaction-fee-fields input:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.transaction-fee-fields input:disabled { color: #607a73; background: #f1f6f3; }
+.transaction-fee-fields .confirm-row { min-height: 42px; align-items: center; }
+.transaction-fee-state { margin: .55rem 0 0 !important; color: #4e6d63 !important; }
+.transaction-fee-override { margin: .25rem 0 .7rem; }
+.transaction-fee-override input { accent-color: var(--brand-strong); }
+.transaction-fee-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
+.diagnostic-orders-controls { display: grid; grid-template-columns: auto minmax(180px, 320px); align-items: center; gap: .6rem; margin: .8rem 0; }
+.diagnostic-orders-controls label { color: #365c52; font-size: .8rem; font-weight: 800; }
+.diagnostic-orders-controls select { min-height: 42px; padding: .5rem .65rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; }
+.diagnostic-orders-controls select:focus-visible,.diagnostic-orders-admin button:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.diagnostic-admin-order h3 { margin: 0; color: var(--brand-strong); font-size: 1rem; }
+.admin-diagnostic-queues { display: grid; gap: 1.25rem; }
+.admin-diagnostic-queue { display: grid; gap: .75rem; }
+.admin-diagnostic-queue > h3 { margin: 0; color: var(--brand-strong); font-size: 1.08rem; }
+.admin-diagnostic-result { border-color: #cfddd7; }
+.admin-diagnostic-result .record-card__warning { color: #70521a; background: #fff8e9; }
+.admin-result-files { display: grid; gap: .65rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+.admin-result-file { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem; }
+.admin-result-file > div { display: grid; gap: .25rem; }
+.admin-result-file strong { color: var(--brand-strong); font-size: .85rem; }
+.admin-result-file span,.admin-result-open { color: var(--muted); font-size: .82rem; }
+.admin-result-open { color: var(--brand-strong); font-weight: 800; }
+.appointment-admin-card h3 { overflow-wrap: anywhere; }
+.appointment-admin-actions { display: flex; justify-content: center; margin-top: .9rem; }
+.appointment-admin-actions .button { min-width: min(100%, 18rem); }
+.admin-diagnostic-result textarea { box-sizing: border-box; width: 100%; min-height: 66px; padding: .6rem .7rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; resize: vertical; }
+.admin-diagnostic-result textarea:focus-visible,.admin-result-open:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.admin-diagnostic-result button:disabled { opacity: .55; cursor: not-allowed; }
+.nursing-review-card > label { line-height: 1.45; }
+.nursing-review-card textarea { min-height: 76px; resize: vertical; }
+.nursing-review-card > label input[type="number"] { width: min(100%,24rem); min-height: 42px; padding: .55rem .65rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; }
+.nursing-review-card > label input[type="number"]:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.nursing-visit-review-card { gap: .55rem; }
+.nursing-visit-review-card h3 { margin: 0; color: var(--brand-strong); font-size: 1rem; }
+.nursing-visit-review-card > p { margin: 0; }
+.nursing-visit-review-card__amount { color: #265b4e; font-weight: 800; }
+.nursing-visit-review-card__form { display: grid; gap: .7rem; padding-top: .75rem; border-top: 1px solid #e4ede8; }
+.nursing-visit-review-card__form > label { display: grid; gap: .35rem; color: #365c52; font-size: .78rem; font-weight: 750; }
+.nursing-visit-review-card__form select { width: 100%; min-height: 42px; padding: .55rem .65rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; }
+.nursing-visit-review-card__form select:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.nursing-visit-review-card__confirm { display: flex; align-items: flex-start; gap: .55rem; color: #4c6b62; font-size: .8rem; line-height: 1.5; }
+.nursing-visit-review-card__confirm input { width: 18px; min-height: 18px; margin: .1rem 0 0; accent-color: var(--brand-strong); }
+.nursing-visit-review-card__message { margin: 0; color: var(--danger); font-size: .8rem; line-height: 1.5; }
+.diagnostic-contracts-controls { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: .55rem .75rem; max-width: 760px; }
+.diagnostic-contracts-controls > label { grid-column: 1 / -1; color: #365c52; font-size: .8rem; font-weight: 800; }
+.diagnostic-contracts-controls select,.diagnostic-contracts-upload input[type="file"] { min-width: 0; min-height: 44px; padding: .55rem .65rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; }
+.diagnostic-contracts-controls select:focus-visible,.diagnostic-contracts-upload input[type="file"]:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.diagnostic-contracts-controls .section-note { grid-column: 1 / -1; margin: 0; }
+.diagnostic-contracts-upload { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: .55rem .75rem; max-width: 760px; margin: 1rem 0; padding: .9rem; border: 1px solid #e0eae5; border-radius: 11px; background: #fcfefd; }
+.diagnostic-contracts-upload label { grid-column: 1 / -1; color: #365c52; font-size: .8rem; font-weight: 800; }
+.diagnostic-contracts-upload input[type="file"] { max-width: 100%; }
+.diagnostic-contract-document { gap: .45rem; }
+.diagnostic-contract-document h3,.diagnostic-contract-document p { margin: 0; }
+.diagnostic-contract-document__status { color: #14735c; font-weight: 800; }
+.diagnostic-contract-document__download { color: #08715c; font-size: .8rem; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+.diagnostic-offer-heading-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .6rem; }
+.diagnostic-offer-review-card { gap: .65rem; }
+.diagnostic-offer-review-card h3 { margin: 0; color: var(--brand-strong); font-size: 1rem; }
+.diagnostic-offer-review-card p { margin: 0; }
+.diagnostic-offer-review-card__details { display: grid; gap: .35rem; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.diagnostic-offer-review-card__reason { display: grid; gap: .35rem; color: #365c52; font-size: .78rem; font-weight: 800; }
+.diagnostic-offer-review-card__reason textarea { box-sizing: border-box; width: 100%; min-height: 58px; padding: .6rem .7rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; font-weight: 400; resize: vertical; }
+.diagnostic-offer-requirements { display: grid; gap: .7rem; margin: .3rem 0; padding: .8rem; border: 1px solid #d9e6e0; border-radius: 10px; }
+.diagnostic-offer-requirements legend { padding: 0 .3rem; color: var(--brand-strong); font-size: .84rem; font-weight: 800; }
+.diagnostic-offer-requirement-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem .8rem; }
+.diagnostic-offer-requirement-options label { display: flex; align-items: flex-start; gap: .45rem; color: #365c52; font-size: .8rem; line-height: 1.45; }
+.diagnostic-offer-requirement-options input { width: 18px; min-height: 18px; margin: .05rem 0 0; accent-color: var(--brand-strong); }
+.diagnostic-offer-file-limits { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; }
+.diagnostic-offer-file-limits label { display: grid; gap: .3rem; color: #365c52; font-size: .78rem; font-weight: 750; }
+.diagnostic-offer-file-limits input { min-height: 40px; padding: .5rem .6rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; }
+.diagnostic-offer-review-card :is(textarea,input):focus-visible,.diagnostic-offer-review-card button:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.diagnostic-offer-review-card button:disabled { opacity: .55; cursor: not-allowed; }
+.diagnostic-offer-review-card__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.diagnostic-offer-review-card__actions .button { min-width: min(100%, 13rem); }
+.partner-report { display: grid; gap: .65rem; padding-top: .8rem; border-top: 1px solid #e4ede8; }
+.partner-report > .button { justify-self: start; }
+.partner-report > .section-note { margin: 0; }
+.partner-report__grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+.partner-report__metric { display: grid; gap: .2rem; padding: .65rem; border: 1px solid #e0eae5; border-radius: 9px; background: #f7faf8; }
+.partner-report__metric span { color: var(--muted); font-size: .74rem; line-height: 1.35; }
+.partner-report__metric strong { color: var(--brand-strong); font-size: 1rem; }
+.lab-support-card { gap: .65rem; }
+.lab-support-description { white-space: pre-wrap; }
+.lab-support-card select,.admin-support-thread textarea { width: 100%; min-height: 42px; padding: .55rem .65rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; }
+.admin-support-thread textarea { min-height: 90px; resize: vertical; }
+.admin-support-thread select:focus-visible,.admin-support-thread textarea:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+@media(max-width:650px){.diagnostic-contracts-controls,.diagnostic-contracts-upload{grid-template-columns:minmax(0,1fr)}.diagnostic-contracts-controls>*{grid-column:1!important}.diagnostic-contracts-controls button,.diagnostic-contracts-upload button{width:100%}}
+.nursing-profile-photo { width: 72px; height: 72px; margin-bottom: .6rem; border: 1px solid var(--line); border-radius: 50%; object-fit: cover; background: #f1f7f4; }
+.pharmacy-review-card { display: grid; gap: .55rem; }
+.pharmacy-review-card h3 { margin: 0; color: var(--brand-strong); font-size: 1rem; }
+.pharmacy-review-card p { margin-block: 0; }
+.pharmacy-review-card textarea { box-sizing: border-box; width: 100%; min-height: 58px; padding: .6rem .7rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; resize: vertical; }
+.pharmacy-review-card textarea:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.pharmacy-review-lots { display: grid; gap: .35rem; margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .8rem; }
+.pharmacy-orders-heading-actions { display: flex; align-items: center; gap: .6rem; }
+.pharmacy-admin-order { display: grid; gap: .55rem; }
+.pharmacy-admin-order h3 { margin: 0; color: var(--brand-strong); font-size: 1rem; }
+.pharmacy-admin-order p { margin-block: 0; }
+.pharmacy-admin-order__refund-link { align-self: start; text-decoration: none; }
+.pharmacy-admin-order__details { display: grid; gap: .85rem; padding-top: .85rem; border-top: 1px solid #e4ede8; }
+.pharmacy-admin-order__details[hidden] { display: none; }
+.pharmacy-admin-order__items,.pharmacy-admin-order__history { display: grid; gap: .55rem; }
+.pharmacy-admin-order__items h4,.pharmacy-admin-order__history h4 { margin: 0; color: var(--brand-strong); font-size: .92rem; }
+.pharmacy-admin-order__item-list,.pharmacy-admin-order__event-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.pharmacy-admin-order__item-list .record-card,.pharmacy-admin-order__event-list .record-card { display: grid; gap: .3rem; padding: .7rem; }
+.pharmacy-admin-order > button:focus-visible,.pharmacy-admin-order__details button:focus-visible,.pharmacy-admin-order__refund-link:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.pharmacy-report-form { display: flex; flex-wrap: wrap; align-items: end; gap: .85rem; margin-block: 1rem; }
+.pharmacy-report-form label { display: grid; gap: .35rem; color: var(--ink); font-weight: 650; }
+.pharmacy-report-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75rem; margin-block: 1rem; }
+.pharmacy-report-metric { display: grid; gap: .35rem; padding: 1rem; border: 1px solid #dbe8e2; border-radius: .85rem; background: #fff; }
+.pharmacy-report-metric span { color: var(--muted); font-size: .9rem; }
+.pharmacy-report-metric strong { color: var(--brand-strong); font-size: 1.2rem; }
+.pharmacy-report-breakdowns { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .85rem; margin-block: 1rem; }
+.pharmacy-report-breakdown { padding: 1rem; border: 1px solid #e0e9e4; border-radius: .85rem; background: #fff; }
+.pharmacy-report-breakdown h3 { margin: 0 0 .65rem; font-size: 1rem; }
+.pharmacy-report-breakdown__list { display: grid; gap: .35rem; margin: 0; padding-left: 1.2rem; color: var(--muted); }
+.pharmacy-report-period { color: var(--muted); font-weight: 650; }
+.pharmacy-alert-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .65rem; margin-block: .9rem; }
+.pharmacy-alert-summary__item { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .8rem; border: 1px solid #dbe8e2; border-radius: .75rem; background: #fff; }
+.pharmacy-alert-summary__item span { color: var(--muted); font-size: .82rem; line-height: 1.4; }
+.pharmacy-alert-summary__item strong { color: var(--brand-strong); font-size: 1.1rem; }
+.nursing-period-time-fields input:focus-visible,.nursing-period-time-fields select:focus-visible,.nursing-zone-fields input:focus-visible,.nursing-review-card textarea:focus-visible,.nursing-day-list input:focus-visible,.nursing-zone-heading input:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+@media(max-width:720px) {
+  .login-layout { grid-template-columns: 1fr; gap: 1.5rem; margin: 1rem auto; }
+  .page-heading { align-items: flex-start; flex-direction: column; }
+  .nursing-period-rules { grid-template-columns: 1fr; }
+  .overview-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .transaction-fee-fields { grid-template-columns: 1fr; }
+  .account-admin-toolbar { align-items: stretch; flex-direction: column; }
+  .diagnostic-center-editor__grid { grid-template-columns: minmax(0, 1fr); }
+  .nursing-zone-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:480px) {
+  .topbar { align-items: flex-start; }
+  .account-actions { align-items: flex-end; flex-direction: column; gap: .3rem; }
+  .account-label { max-width: 18ch; }
+  .record-card__head { flex-direction: column; }
+  .form-actions { display: grid; }
+  .form-actions .button { width: 100%; }
+  .nursing-period-time-fields,.nursing-zone-fields { grid-template-columns: 1fr; }
+  .nursing-zone-heading { align-items: flex-start; flex-direction: column; }
+  .admin-result-file { align-items: flex-start; flex-direction: column; }
+  .diagnostic-offer-requirement-options,.diagnostic-offer-file-limits { grid-template-columns: 1fr; }
+  .diagnostic-offer-heading-actions { width: 100%; justify-content: flex-start; }
+  .diagnostic-offer-heading-actions .button { width: 100%; }
+  .diagnostic-offer-review-card__actions { display: grid; }
+  .diagnostic-offer-review-card__actions .button { width: 100%; }
+  .partner-report__grid { grid-template-columns: 1fr; }
+  .partner-report > .button { width: 100%; }
+  .pharmacy-orders-heading-actions { align-items: stretch; flex-direction: column; }
+  .pharmacy-orders-heading-actions .button { width: 100%; }
+  .pharmacy-admin-order__refund-link { width: 100%; justify-content: center; }
+}
+
+@media(max-width:650px){.diagnostic-orders-controls{grid-template-columns:minmax(0,1fr)}}
