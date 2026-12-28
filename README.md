@@ -61,7 +61,7 @@ La parité avec l’ancien dashboard Smart Cut n’est pas complète. Les retour
 
 ## Publication et état opérationnel
 
-Le workflow `.github/workflows/pages.yml` publie uniquement `site/` depuis `main` ou sur déclenchement manuel. Le dépôt dédié `nexarismedicalcenter/nexamedcenter-admin` publie à `https://nexarismedicalcenter.github.io/nexamedcenter-admin/` sans `CNAME` personnalisé. Le dernier commit `237320b1c0f4e189e276b6153e5fe486721ee2bf` a été publié avec succès par l’exécution `52309781324`; la page publique répond HTTP 200 et sert les panneaux Paiements et Synthèse financière laboratoire/imagerie.
+Le workflow `.github/workflows/pages.yml` publie uniquement `site/` depuis `main` ou sur déclenchement manuel. Le dépôt dédié `nexarismedicalcenter/nexamedcenter-admin` publie à `https://nexarismedicalcenter.github.io/nexamedcenter-admin/` sans `CNAME` personnalisé. Le commit `8044dc1422f7638a63694f6ec560aa582a3ef38c` a été publié avec succès par l’exécution `52312479280`; la page publique répond HTTP 200 et sert les panneaux Agenda médical, Paiements et Synthèse financière laboratoire/imagerie.
 
 Les fonctions admin utilisées par les panneaux actuellement publiés sont actives dans `nexaris-1339d`; une requête anonyme à `nexaAdminOverview` est refusée avec HTTP 401, comme attendu. L’UID d’administration est configuré côté serveur dans `NEXA_ADMIN_UIDS`; il ne doit jamais être affiché dans le dépôt ou les journaux. La page de connexion de production reste à valider avec une session administrateur réelle. Ne jamais attribuer l’administration à partir d’une adresse e-mail ou d’une valeur fournie par le navigateur.
 
