@@ -66,9 +66,9 @@ La migration reste incomplète tant que les modules métier restants ne sont pas
 
 Après une décision sur une candidature, le backend écrit un événement idempotent et générique dans `userNotifications`. Le candidat peut consulter cette notification dans l’espace patient puis relire le statut et le motif d’un refus sur la page de candidature. Cette tranche n’envoie ni e-mail ni push.
 
-Le code du dashboard contient la file des visites à domicile `ADMIN_REVIEW_REQUIRED` via `nexaAdminHomeVisitMissions`, mais cette fonction n’est pas déployée. La réponse prévue exclut les adresses, les commentaires et les signatures. Après revue, un administrateur pourrait autoriser la clôture par code ou créditer au Wallet le prix du service, sans rembourser les frais de transaction. L’activation attend la politique NEXARIS approuvée sur le consentement et la conservation des comptes rendus signés.
+Le code conserve la file des visites à domicile `ADMIN_REVIEW_REQUIRED` via `nexaAdminHomeVisitMissions`, mais cette fonction n’est pas déployée et son panneau est masqué. Le dashboard affiche un avis de politique, sans lancer de requête. L’activation attend la politique NEXARIS approuvée sur le consentement et la conservation des comptes rendus signés.
 
-Pour les prestations infirmières, le code du dashboard contient la file `nexaNursingAdminVisitReview`, mais cette fonction n’est pas déployée. Elle est bloquée par la même politique de consentement et de conservation des comptes rendus signés. Aucun compte ni remboursement de production n’a été consulté ou modifié.
+Pour les prestations infirmières, le code conserve la file `nexaNursingAdminVisitReview`, mais cette fonction n’est pas déployée et son panneau est masqué. Elle attend la même politique de consentement et de conservation. Aucun compte ni remboursement de production n’a été consulté ou modifié.
 
 ## Photo des profils infirmiers
 

@@ -846,7 +846,6 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     if (!wasDashboardVisible) dashboardHeading.focus({ preventScroll: true });
     void loadTransactionFeeSettings();
     void loadProfessionalCommissionAdmin(currentUser);
-    void loadHomeVisitMissions(currentUser);
     void loadAppointmentsAdmin(currentUser, { reset: true });
     void loadAuditAdmin(currentUser, { reset: true });
     void loadOverviewAdmin(currentUser);

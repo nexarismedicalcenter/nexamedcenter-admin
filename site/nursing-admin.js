@@ -727,7 +727,6 @@ export async function loadNursingAdmin(user) {
   saveSettingsButton.disabled = true;
   addZoneButton.disabled = true;
   message("");
-  void loadNursingVisitReviews(user);
   try {
     const result = await requestNexaAdminFunction(user, "nexaAdminNursingServiceSettings");
     if (auth.currentUser?.uid !== user.uid) return;
