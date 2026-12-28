@@ -154,6 +154,10 @@ button { cursor: pointer; }
 .appointment-admin-card h3 { overflow-wrap: anywhere; }
 .appointment-admin-actions { display: flex; justify-content: center; margin-top: .9rem; }
 .appointment-admin-actions .button { min-width: min(100%, 18rem); }
+.agenda-admin-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .7rem; margin: .9rem 0 .45rem; }
+.agenda-admin-controls label { color: #365c52; font-size: .8rem; font-weight: 800; }
+.agenda-admin-controls input { min-height: 42px; padding: .5rem .65rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; }
+.agenda-admin-controls input:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
 .payment-admin-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; }
 .payment-admin-actions .button { min-width: 0; }
 .admin-diagnostic-result textarea { box-sizing: border-box; width: 100%; min-height: 66px; padding: .6rem .7rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; resize: vertical; }

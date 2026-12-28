@@ -102,6 +102,8 @@ async function loadReport() {
   root.setAttribute("aria-busy", "true");
   loading.hidden = false;
   reloadButton.disabled = true;
+  fromInput.disabled = true;
+  toInput.disabled = true;
   form.querySelector("button[type='submit']").disabled = true;
   setMessage("");
   try {
@@ -119,6 +121,8 @@ async function loadReport() {
       root.setAttribute("aria-busy", "false");
       loading.hidden = true;
       reloadButton.disabled = false;
+      fromInput.disabled = false;
+      toInput.disabled = false;
       form.querySelector("button[type='submit']").disabled = false;
     }
   }
@@ -143,6 +147,8 @@ export function clearDiagnosticFinanceAdmin() {
   root.setAttribute("aria-busy", "false");
   loading.hidden = true;
   reloadButton.disabled = false;
+  fromInput.disabled = false;
+  toInput.disabled = false;
   form.querySelector("button[type='submit']").disabled = false;
   summary.hidden = true;
   summary.replaceChildren();

@@ -194,7 +194,7 @@
           <input id="diagnostic-finance-to" name="to" type="date" required>
           <button class="button button--primary" type="submit">Afficher la période</button>
         </form>
-        <p class="section-note">Période maximale : 31 jours. Les chiffres portent sur les commandes créées dans la période choisie.</p>
+        <p class="section-note">Période maximale : 31 jours selon le calendrier d’Haïti. Les chiffres portent sur les commandes créées dans la période choisie.</p>
         <p id="diagnostic-finance-message" class="message" role="status" aria-live="polite" hidden></p>
         <p id="diagnostic-finance-loading" class="loading" role="status" hidden>Calcul du rapport…</p>
         <div id="diagnostic-finance-summary" class="overview-grid" aria-live="polite" hidden></div>
@@ -309,6 +309,32 @@
         <div id="appointment-admin-list" class="record-list" aria-live="polite"></div>
         <div class="appointment-admin-actions">
           <button id="appointment-admin-more" class="button button--secondary" type="button" hidden>Charger les rendez-vous suivants</button>
+        </div>
+      </section>
+
+      <section id="agenda-admin-panel" class="panel section-panel" aria-labelledby="agenda-admin-title" aria-busy="false">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Consultations · visites</p>
+            <h2 id="agenda-admin-title">Agenda médical</h2>
+            <p>Consultez les rendez-vous selon leur horaire. Les résultats ne contiennent ni identité patient ni contenu clinique.</p>
+          </div>
+          <button id="agenda-admin-reload" class="button button--secondary" type="button">Actualiser l’agenda</button>
+        </div>
+        <form id="agenda-admin-period" class="agenda-admin-controls">
+          <label for="agenda-admin-from">Du</label>
+          <input id="agenda-admin-from" name="from" type="date" required>
+          <label for="agenda-admin-to">Au</label>
+          <input id="agenda-admin-to" name="to" type="date" required>
+          <button class="button button--primary" type="submit">Afficher les rendez-vous</button>
+        </form>
+        <p class="section-note">Période maximale : 31 jours, selon le calendrier d’Haïti (America/Port-au-Prince).</p>
+        <p id="agenda-admin-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="agenda-admin-loading" class="loading" role="status" hidden>Chargement de l’agenda…</p>
+        <p id="agenda-admin-empty" class="empty-state" hidden>Aucun rendez-vous sur cette période.</p>
+        <div id="agenda-admin-list" class="record-list" aria-live="polite"></div>
+        <div class="appointment-admin-actions">
+          <button id="agenda-admin-more" class="button button--secondary" type="button" hidden>Charger les rendez-vous suivants</button>
         </div>
       </section>
 
