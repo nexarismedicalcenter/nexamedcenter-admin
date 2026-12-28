@@ -42,6 +42,7 @@ La catégorie « Laboratoires et centres d’imagerie » du répertoire isole ce
 Cette première tranche admin n’est pas le dashboard métier complet. Les autres fonctions administratives de l’application historique doivent être migrées avant de déclarer le déplacement du dashboard terminé. Les écrans ne deviennent utilisables qu’après publication autorisée, configuration Firebase et déploiement ciblé des fonctions correspondantes.
 
 - Vue paginée en lecture seule des commandes Nexa - Lab et Nexa - Imaging via `nexaAdminDiagnosticOrders` : affiche référence, partenaire, états du service/paiement/règlement, mode, nombre de services, prix, frais et total. La réponse exclut l’UID/NMC patient et les noms ou détails d’examens; chaque page est auditée côté serveur.
+- Synthèse financière laboratoire/imagerie via `nexaAdminDiagnosticFinanceReport` : plage de 1 à 31 jours, volumes et états, modes de paiement, prix, frais NEXARIS et remboursements réalisés. Aucun patient, résultat ni détail d’examen n’est inclus; le calcul de commission et de sommes dues aux partenaires reste hors de cette vue.
 
 ## Développement local
 
