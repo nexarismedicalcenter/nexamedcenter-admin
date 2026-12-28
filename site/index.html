@@ -400,6 +400,10 @@
           <label>Au <input id="pharmacy-report-to" name="to" type="datetime-local" required></label>
           <button id="pharmacy-report-submit" class="button button--secondary" type="submit">Afficher le rapport</button>
         </form>
+        <div class="pharmacy-report-actions" aria-label="Actions du rapport">
+          <button id="pharmacy-report-export" class="button button--secondary" type="button" hidden>Exporter en CSV</button>
+          <button id="pharmacy-report-print" class="button button--secondary" type="button" hidden>Imprimer le rapport</button>
+        </div>
         <p id="pharmacy-report-message" class="message" role="status" aria-live="polite" hidden></p>
         <p id="pharmacy-report-loading" class="loading" role="status" hidden>Calcul du rapport pharmacie…</p>
         <div id="pharmacy-report-content" aria-live="polite"></div>

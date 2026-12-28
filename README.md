@@ -50,11 +50,19 @@ Cette première tranche admin n’est pas le dashboard métier complet. Les autr
 
 Aucun compte de production n’est requis pour lire le code. Ne basculez pas un essai local vers le projet Firebase réel.
 
-## Publication prévue
+## Couverture de la migration
 
-Le workflow `.github/workflows/pages.yml` publie uniquement `site/` lors d’un changement sur `main` ou d’un déclenchement manuel. Le dépôt `nexarismedicalcenter/nexamedcenter-admin` existe sur GitHub, mais il est actuellement public et vide : aucune branche distante ni aucun commit n’y sont présents. Le checkout local possède `origin` vers ce dépôt; ses fichiers n’ont pas été poussés. L’accès GitHub connecté est en lecture seule. L’URL Pages prévue est `https://nexarismedicalcenter.github.io/nexamedcenter-admin/`, sans `CNAME` personnalisé, mais la publication n’a pas encore été vérifiée. Le plan de migration prévoyait des dépôts privés avant le premier code; cette visibilité n’a pas été modifiée. Il faut encore préparer les paramètres GitHub Pages, Auth/App Check ainsi que l’UID admin dans l’environnement sécurisé du backend avant la mise en production.
+Le dépôt dédié contient déjà les parcours NEXARIS de connexion, indicateurs, comptes et partenaires, candidatures, rendez-vous, résultats et offres de diagnostic, justificatifs, visites à domicile, revue infirmière, remboursements/alertes, configuration des frais et commissions, ainsi que plusieurs vues pharmacie (produits, lots, alertes, commandes et rapport agrégé).
 
-Aucun push, workflow Pages, déploiement Firebase, changement DNS ou accès aux données de production n’est réalisé par ce dépôt local.
+La parité avec l’ancien dashboard Smart Cut n’est pas complète. Les retours pharmacie, chauffeurs/livraisons, promotions, rôles et réglages pharmacie restent à porter. Les vues détaillées de remboursements, règlements, finances, prescriptions, patients, rapports, notifications et réglages laboratoire/imagerie, ainsi que les consultations, dossiers et demandes d’impression, ne sont pas encore toutes présentes dans le dashboard Nexaris. Chaque parcours restant doit être adapté aux collections et règles NEXARIS; les données et fonctions Smart Cut ne doivent pas être réutilisées.
+
+## Publication et état opérationnel
+
+Le workflow `.github/workflows/pages.yml` publie uniquement `site/` depuis `main` ou sur déclenchement manuel. Le dépôt dédié `nexarismedicalcenter/nexamedcenter-admin` existe et publie à `https://nexarismedicalcenter.github.io/nexamedcenter-admin/` sans `CNAME` personnalisé. Le workflow Pages a réussi sur le commit `0b90dee1f7c7acc9cc58926ba17e2593849c9dc3`; la page publique répond HTTP 200. Les modifications locales non commitées ne sont pas dans cette version publique.
+
+Le dernier contrôle direct du backend n’a pas confirmé la disponibilité de `nexaAdminOverview`. La connexion, les Cloud Functions, App Check et les prérequis de stockage/scanner doivent être validés dans leurs environnements autorisés avant de déclarer le dashboard opérationnel. Ne jamais attribuer l’administration à partir d’une adresse e-mail ou d’une valeur fournie par le navigateur.
+
+La migration reste incomplète tant que les modules nécessaires ne sont pas portés, que les fonctions NEXARIS ne sont pas déployées avec la bonne identité et que la connexion administrateur n’est pas configurée. Un push ou une page HTTP 200 seul ne prouve pas que le dashboard fonctionne.
 
 Après une décision sur une candidature, le backend écrit un événement idempotent et générique dans `userNotifications`. Le candidat peut consulter cette notification dans l’espace patient puis relire le statut et le motif d’un refus sur la page de candidature. Cette tranche n’envoie ni e-mail ni push.
 

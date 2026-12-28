@@ -4,12 +4,15 @@ const form = document.querySelector("#pharmacy-report-form");
 const fromInput = document.querySelector("#pharmacy-report-from");
 const toInput = document.querySelector("#pharmacy-report-to");
 const submitButton = document.querySelector("#pharmacy-report-submit");
+const exportButton = document.querySelector("#pharmacy-report-export");
+const printButton = document.querySelector("#pharmacy-report-print");
 const message = document.querySelector("#pharmacy-report-message");
 const loading = document.querySelector("#pharmacy-report-loading");
 const content = document.querySelector("#pharmacy-report-content");
 
 let activeUser = null;
 let requestSequence = 0;
+let latestReport = null;
 
 function element(tag, className, value) {
   const node = document.createElement(tag);
@@ -42,6 +45,62 @@ function setMessage(value, isError = false) {
   message.classList.toggle("message--error", isError);
 }
 
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (/^[\t\r\n ]*[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replaceAll('"', '""')}"`;
+}
+
+function exportReportCsv(report) {
+  const rows = [
+    ["Section", "Indicateur", "Valeur"],
+    ["Période", "Début", report.period?.from || ""],
+    ["Période", "Fin", report.period?.to || ""],
+    ["Synthèse", "Commandes créées", report.orderCount ?? 0],
+    ["Synthèse", "Paiements initiaux confirmés", report.confirmedPaymentCount ?? 0],
+    ["Synthèse", "Prix service et livraison (HTG)", report.grossServiceAmount ?? 0],
+    ["Synthèse", "Frais de transaction NEXARIS (HTG)", report.transactionFeesForNexaris ?? 0],
+    ["Synthèse", "Total initial facturé (HTG)", report.grossTotalCharged ?? 0],
+    ["Synthèse", "Montant remboursé (HTG)", report.refundedServiceAmount ?? 0],
+  ];
+  const breakdowns = [
+    ["Commandes par état", report.statusCounts],
+    ["Paiements par état", report.paymentStatusCounts],
+    ["Moyen de paiement", report.paymentMethodCounts],
+    ["Mode de remise", report.deliveryMethodCounts],
+    ["Mode de remboursement enregistré", report.refundMethodCounts],
+  ];
+  for (const [title, counts] of breakdowns) {
+    for (const [label, count] of Object.entries(counts || {}).sort(([left], [right]) => left.localeCompare(right, "fr"))) {
+      rows.push([title, label, count]);
+    }
+  }
+  const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(";")).join("\r\n")}`;
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const datePart = (value) => String(value || "").slice(0, 10).replaceAll("-", "") || "periode";
+  link.href = url;
+  link.download = `nexa-pharma-rapport-${datePart(report.period?.from)}-${datePart(report.period?.to)}.csv`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+exportButton.addEventListener("click", () => {
+  if (!latestReport) return;
+  exportReportCsv(latestReport);
+  setMessage("Le rapport agrégé a été exporté en CSV.");
+});
+
+printButton.addEventListener("click", () => {
+  if (!latestReport) return;
+  document.body.classList.add("pharmacy-report-printing");
+  window.addEventListener("afterprint", () => document.body.classList.remove("pharmacy-report-printing"), { once: true });
+  window.print();
+});
+
 function renderCountList(title, counts) {
   const section = element("section", "pharmacy-report-breakdown");
   section.append(element("h3", "", title));
@@ -54,6 +113,9 @@ function renderCountList(title, counts) {
 }
 
 function renderReport(report) {
+  latestReport = report;
+  exportButton.hidden = false;
+  printButton.hidden = false;
   content.replaceChildren();
   const from = report.period?.from ? new Date(report.period.from) : null;
   const to = report.period?.to ? new Date(report.period.to) : null;
@@ -90,6 +152,9 @@ function renderReport(report) {
 
 async function loadReport(user) {
   const sequence = ++requestSequence;
+  latestReport = null;
+  exportButton.hidden = true;
+  printButton.hidden = true;
   setMessage("");
   content.replaceChildren();
   loading.hidden = false;
@@ -133,6 +198,9 @@ export function clearPharmacyReportAdmin() {
   requestSequence += 1;
   loading.hidden = true;
   submitButton.disabled = false;
+  latestReport = null;
+  exportButton.hidden = true;
+  printButton.hidden = true;
   setMessage("");
   content.replaceChildren();
 }

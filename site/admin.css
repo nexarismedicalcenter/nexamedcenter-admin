@@ -228,6 +228,8 @@ button { cursor: pointer; }
 .pharmacy-admin-order > button:focus-visible,.pharmacy-admin-order__details button:focus-visible,.pharmacy-admin-order__refund-link:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
 .pharmacy-report-form { display: flex; flex-wrap: wrap; align-items: end; gap: .85rem; margin-block: 1rem; }
 .pharmacy-report-form label { display: grid; gap: .35rem; color: var(--ink); font-weight: 650; }
+.pharmacy-report-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-block: .75rem; }
+.pharmacy-report-actions[hidden] { display: none; }
 .pharmacy-report-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75rem; margin-block: 1rem; }
 .pharmacy-report-metric { display: grid; gap: .35rem; padding: 1rem; border: 1px solid #dbe8e2; border-radius: .85rem; background: #fff; }
 .pharmacy-report-metric span { color: var(--muted); font-size: .9rem; }
@@ -251,6 +253,25 @@ button { cursor: pointer; }
   .account-admin-toolbar { align-items: stretch; flex-direction: column; }
   .diagnostic-center-editor__grid { grid-template-columns: minmax(0, 1fr); }
   .nursing-zone-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+@media print {
+  @page { margin: 16mm; }
+  body.pharmacy-report-printing * { visibility: hidden !important; }
+  body.pharmacy-report-printing #pharmacy-report-panel,
+  body.pharmacy-report-printing #pharmacy-report-panel * { visibility: visible !important; }
+  body.pharmacy-report-printing #pharmacy-report-panel {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+  body.pharmacy-report-printing #pharmacy-report-panel .pharmacy-report-form,
+  body.pharmacy-report-printing #pharmacy-report-panel .pharmacy-report-actions,
+  body.pharmacy-report-printing #pharmacy-report-panel #pharmacy-report-message,
+  body.pharmacy-report-printing #pharmacy-report-panel #pharmacy-report-loading { display: none !important; }
 }
 @media(max-width:480px) {
   .topbar { align-items: flex-start; }
