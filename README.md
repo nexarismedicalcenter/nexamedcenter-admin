@@ -58,9 +58,9 @@ La parité avec l’ancien dashboard Smart Cut n’est pas complète. Les retour
 
 ## Publication et état opérationnel
 
-Le workflow `.github/workflows/pages.yml` publie uniquement `site/` depuis `main` ou sur déclenchement manuel. Le dépôt dédié `nexarismedicalcenter/nexamedcenter-admin` existe et publie à `https://nexarismedicalcenter.github.io/nexamedcenter-admin/` sans `CNAME` personnalisé. Le workflow Pages a réussi sur le commit `0b90dee1f7c7acc9cc58926ba17e2593849c9dc3`; la page publique répond HTTP 200. Les modifications locales non commitées ne sont pas dans cette version publique.
+Le workflow `.github/workflows/pages.yml` publie uniquement `site/` depuis `main` ou sur déclenchement manuel. Le dépôt dédié `nexarismedicalcenter/nexamedcenter-admin` publie à `https://nexarismedicalcenter.github.io/nexamedcenter-admin/` sans `CNAME` personnalisé. Le workflow Pages a réussi sur le commit `7cbb0737262d15c516459f0dea69762f052ee13c`; la page publique répond HTTP 200 et contient les actions d’export CSV et d’impression du rapport pharmacie.
 
-Le dernier contrôle direct du backend n’a pas confirmé la disponibilité de `nexaAdminOverview`. La connexion, les Cloud Functions, App Check et les prérequis de stockage/scanner doivent être validés dans leurs environnements autorisés avant de déclarer le dashboard opérationnel. Ne jamais attribuer l’administration à partir d’une adresse e-mail ou d’une valeur fournie par le navigateur.
+Le dernier contrôle direct de `nexaAdminOverview` répond HTTP 404. Le compte Google actif n’a pas le droit de lister les fonctions du projet `nexaris-1339d`, et l’environnement de déploiement doit encore recevoir l’UID admin approuvé dans `NEXA_ADMIN_UIDS`. La connexion, les Cloud Functions, App Check et les prérequis de stockage/scanner doivent être validés dans leurs environnements autorisés avant de déclarer le dashboard opérationnel. Ne jamais attribuer l’administration à partir d’une adresse e-mail ou d’une valeur fournie par le navigateur.
 
 La migration reste incomplète tant que les modules nécessaires ne sont pas portés, que les fonctions NEXARIS ne sont pas déployées avec la bonne identité et que la connexion administrateur n’est pas configurée. Un push ou une page HTTP 200 seul ne prouve pas que le dashboard fonctionne.
 
