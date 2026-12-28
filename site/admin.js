@@ -10,6 +10,7 @@ import { clearPharmacyAdmin, loadPharmacyAdmin } from "./pharmacy-admin.js";
 import { clearPharmacyOrdersAdmin, loadPharmacyOrdersAdmin } from "./pharmacy-orders-admin.js";
 import { clearPharmacyReportAdmin, loadPharmacyReportAdmin } from "./pharmacy-report-admin.js";
 import { clearAppointmentsAdmin, loadAppointmentsAdmin } from "./appointments-admin.js";
+import { clearPaymentsAdmin, loadPaymentsAdmin } from "./payments-admin.js";
 import { clearAuditAdmin, loadAuditAdmin } from "./audit-admin.js";
 import { clearOverviewAdmin, loadOverviewAdmin } from "./overview-admin.js";
 import { clearAccountsAdmin, loadAccountsAdmin } from "./accounts-admin.js";
@@ -847,6 +848,7 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     void loadTransactionFeeSettings();
     void loadProfessionalCommissionAdmin(currentUser);
     void loadAppointmentsAdmin(currentUser, { reset: true });
+    void loadPaymentsAdmin(currentUser, { reset: true });
     void loadAuditAdmin(currentUser, { reset: true });
     void loadOverviewAdmin(currentUser);
     void loadAccountsAdmin(currentUser, { reset: true });
@@ -973,6 +975,7 @@ firebaseAuthActions.onAuthStateChanged(auth, (user) => {
     homeVisitReviewLoading.hidden = true;
     setError(homeVisitReviewMessage, "");
     clearAppointmentsAdmin();
+    clearPaymentsAdmin();
     clearAuditAdmin();
     clearOverviewAdmin();
     clearAccountsAdmin();

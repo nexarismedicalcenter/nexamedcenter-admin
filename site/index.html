@@ -289,6 +289,33 @@
         </div>
       </section>
 
+      <section class="panel section-panel" aria-labelledby="payment-admin-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Contrôle financier</p>
+            <h2 id="payment-admin-title">Paiements</h2>
+            <p>Historique paginé des paiements NEXA, sans identité patient ni contenu clinique. Les remboursements Wallet et incidents de règlement restent dans leurs files dédiées.</p>
+          </div>
+          <div class="payment-admin-actions">
+            <span id="payment-admin-count" class="count-badge">0</span>
+            <button id="payment-admin-reload" class="button button--secondary" type="button">Actualiser</button>
+            <button id="payment-admin-export" class="button button--quiet" type="button" disabled>Exporter les lignes chargées (CSV)</button>
+          </div>
+        </div>
+        <div class="overview-grid" aria-label="Synthèse des paiements chargés">
+          <article class="overview-card"><span>Paiements chargés</span><strong id="payment-admin-summary-count">0</strong></article>
+          <article class="overview-card"><span>Montant total chargé</span><strong id="payment-admin-summary-total">0 HTG</strong></article>
+          <article class="overview-card"><span>Montant confirmé chargé</span><strong id="payment-admin-summary-paid">0 HTG</strong></article>
+        </div>
+        <p id="payment-admin-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="payment-admin-loading" class="loading" role="status" hidden>Chargement des paiements…</p>
+        <p id="payment-admin-empty" class="empty-state" hidden>Aucun paiement à afficher.</p>
+        <div id="payment-admin-list" class="record-list" aria-live="polite"></div>
+        <div class="appointment-admin-actions">
+          <button id="payment-admin-more" class="button button--secondary" type="button" hidden>Charger les paiements suivants</button>
+        </div>
+      </section>
+
       <section class="panel section-panel" aria-labelledby="admin-audit-title">
         <div class="section-heading">
           <div>
