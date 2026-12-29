@@ -477,6 +477,15 @@
             <button id="pharmacy-orders-reload" class="button button--secondary" type="button">Actualiser</button>
           </div>
         </div>
+        <form id="pharmacy-orders-filter" class="agenda-filters">
+          <label>Du <input id="pharmacy-orders-from" name="from" type="date"></label>
+          <label>Au <input id="pharmacy-orders-to" name="to" type="date"></label>
+          <div class="agenda-filter-actions">
+            <button class="button button--secondary" type="submit">Filtrer la période</button>
+            <button id="pharmacy-orders-clear-filter" class="button" type="button">Afficher toutes les dates</button>
+          </div>
+        </form>
+        <p class="section-note">Les jours sélectionnés sont inclus selon le calendrier d’Haïti; maximum 31 jours. Sans dates, l’historique complet est paginé.</p>
         <p id="pharmacy-orders-message" class="message" role="status" aria-live="polite" hidden></p>
         <p id="pharmacy-orders-loading" class="loading" role="status" hidden>Chargement des commandes pharmacie…</p>
         <p id="pharmacy-orders-empty" class="empty-state" hidden>Aucune commande pharmacie enregistrée.</p>

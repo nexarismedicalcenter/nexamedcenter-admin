@@ -8,6 +8,10 @@ const loading = document.querySelector("#pharmacy-orders-loading");
 const empty = document.querySelector("#pharmacy-orders-empty");
 const reloadButton = document.querySelector("#pharmacy-orders-reload");
 const moreButton = document.querySelector("#pharmacy-orders-more");
+const filterForm = document.querySelector("#pharmacy-orders-filter");
+const fromInput = document.querySelector("#pharmacy-orders-from");
+const toInput = document.querySelector("#pharmacy-orders-to");
+const clearFilterButton = document.querySelector("#pharmacy-orders-clear-filter");
 
 let adminUser = null;
 let cursor = "";
@@ -15,6 +19,7 @@ let hasMore = false;
 let loadingPage = false;
 let loadedCount = 0;
 let generation = 0;
+let activePeriod = { from: "", to: "" };
 const detailCache = new Map();
 
 function element(tag, className, value) {
@@ -35,6 +40,13 @@ function formatDate(value) {
   return Number.isFinite(date.getTime())
     ? new Intl.DateTimeFormat("fr-HT", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Port-au-Prince" }).format(date)
     : "Date non disponible";
+}
+
+function formatCalendarDate(value) {
+  const date = new Date(`${value}T12:00:00Z`);
+  return Number.isFinite(date.getTime())
+    ? new Intl.DateTimeFormat("fr-HT", { dateStyle: "medium", timeZone: "America/Port-au-Prince" }).format(date)
+    : value;
 }
 
 function formatMoney(value) {
@@ -211,6 +223,7 @@ function renderOrder(order) {
 async function loadPage(reset) {
   if (!adminUser || loadingPage) return;
   if (reset) {
+    activePeriod = { from: fromInput?.value || "", to: toInput?.value || "" };
     generation += 1;
     cursor = "";
     hasMore = false;
@@ -225,15 +238,19 @@ async function loadPage(reset) {
   const requestGeneration = generation;
   const user = adminUser;
   const requestCursor = reset ? "" : cursor;
+  const requestPeriod = { ...activePeriod };
   loadingPage = true;
   root.setAttribute("aria-busy", "true");
   loading.hidden = false;
   reloadButton.disabled = true;
   moreButton.disabled = true;
   try {
+    const { from, to } = requestPeriod;
+    if (Boolean(from) !== Boolean(to)) throw new Error("Choisissez les deux dates, ou effacez-les pour afficher tout l’historique.");
     const payload = await requestNexaAdminFunction(user, "nexaAdminPharmacyOrders", "POST", {
       action: "LIST",
       ...(requestCursor ? { cursor: requestCursor } : {}),
+      ...(from && to ? { from, to } : {}),
     });
     if (adminUser !== user || requestGeneration !== generation) return;
     const orders = Array.isArray(payload.orders) ? payload.orders : [];
@@ -246,7 +263,8 @@ async function loadPage(reset) {
     count.textContent = String(loadedCount);
     moreButton.hidden = !hasMore;
     empty.hidden = loadedCount > 0;
-    setMessage(loadedCount ? `${loadedCount} commande(s) affichée(s).` : "Aucune commande pharmacie enregistrée.");
+    const periodLabel = from && to ? ` pour la période du ${formatCalendarDate(from)} au ${formatCalendarDate(to)}` : "";
+    setMessage(loadedCount ? `${loadedCount} commande(s) affichée(s)${periodLabel}.` : `Aucune commande pharmacie enregistrée${periodLabel}.`);
   } catch (error) {
     if (adminUser === user && requestGeneration === generation) setMessage(error instanceof Error ? error.message : "Les commandes pharmacie ne sont pas accessibles.", true);
   } finally {
@@ -283,6 +301,7 @@ export function clearPharmacyOrdersAdmin() {
   loadingPage = false;
   loadedCount = 0;
   detailCache.clear();
+  activePeriod = { from: "", to: "" };
   if (list) list.replaceChildren();
   if (count) count.textContent = "0";
   if (message) { message.textContent = ""; message.hidden = true; }
@@ -295,3 +314,9 @@ export function clearPharmacyOrdersAdmin() {
 
 reloadButton?.addEventListener("click", () => { void loadPage(true); });
 moreButton?.addEventListener("click", () => { if (hasMore) void loadPage(false); });
+filterForm?.addEventListener("submit", (event) => { event.preventDefault(); void loadPage(true); });
+clearFilterButton?.addEventListener("click", () => {
+  if (fromInput) fromInput.value = "";
+  if (toInput) toInput.value = "";
+  void loadPage(true);
+});
