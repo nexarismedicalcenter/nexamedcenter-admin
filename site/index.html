@@ -886,6 +886,28 @@
         </div>
       </section>
 
+      <section id="pharmacy-staff-roles-panel" class="panel section-panel" aria-labelledby="pharmacy-staff-roles-title" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Pharma · Accès d’équipe</p>
+            <h2 id="pharmacy-staff-roles-title">Administrateurs pharmacie</h2>
+            <p>Attribuez l’accès pharmacie à un UID déjà présent dans Firebase Authentication. Cette autorisation NEXARIS est indépendante des rôles Smart Cut; elle ne donne accès ni aux autres pôles ni aux remboursements.</p>
+          </div>
+          <button id="pharmacy-staff-roles-reload" class="button button--secondary" type="button">Actualiser</button>
+        </div>
+        <form id="pharmacy-staff-role-form" class="agenda-admin-controls">
+          <label for="pharmacy-staff-role-uid">UID Firebase Authentication</label>
+          <input id="pharmacy-staff-role-uid" name="uid" type="text" maxlength="128" autocomplete="off" spellcheck="false" required>
+          <button id="pharmacy-staff-role-grant" class="button button--primary" type="submit">Accorder l’accès pharmacie</button>
+        </form>
+        <p class="section-note">L’UID doit appartenir à un compte NEXARIS existant et actif. Aucun rôle n’est accordé à partir d’une adresse e-mail.</p>
+        <p id="pharmacy-staff-roles-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="pharmacy-staff-roles-loading" class="loading" role="status" hidden>Chargement des accès pharmacie…</p>
+        <p id="pharmacy-staff-roles-empty" class="empty-state" hidden>Aucun accès pharmacie attribué.</p>
+        <div id="pharmacy-staff-roles-list" class="record-list" aria-live="polite"></div>
+        <button id="pharmacy-staff-roles-more" class="button button--secondary" type="button" hidden>Charger les accès suivants</button>
+      </section>
+
       <section id="pharmacy-incidents-panel" class="panel section-panel" aria-labelledby="pharmacy-incidents-title">
         <div class="section-heading">
           <div>

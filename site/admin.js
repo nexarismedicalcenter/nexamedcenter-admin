@@ -17,6 +17,7 @@ import { clearPharmacyIncidentsAdmin, loadPharmacyIncidentsAdmin } from "./pharm
 import { clearPharmacyReferencesAdmin, loadPharmacyReferencesAdmin } from "./pharmacy-references-admin.js";
 import { clearPharmacyPromotionsAdmin, loadPharmacyPromotionsAdmin } from "./pharmacy-promotions-admin.js";
 import { clearPharmacyDeliveryZonesAdmin, loadPharmacyDeliveryZonesAdmin } from "./pharmacy-delivery-zones-admin.js";
+import { clearPharmacyStaffAdmin, loadPharmacyStaffAdmin } from "./pharmacy-staff-admin.js";
 import { clearAppointmentsAdmin, loadAppointmentsAdmin } from "./appointments-admin.js";
 import { clearAgendaAdmin, loadAgendaAdmin } from "./agenda-admin.js";
 import { clearPaymentsAdmin, loadPaymentsAdmin } from "./payments-admin.js";
@@ -814,6 +815,47 @@ async function loadHomeVisitMissions(user, { append = false } = {}) {
 
 homeVisitReviewLoadMoreButton.addEventListener("click", () => { void loadHomeVisitMissions(currentUser, { append: true }); });
 
+const PHARMACY_ADMIN_PANEL_LABELS = new Set([
+  "pharmacy-products-title",
+  "pharmacy-delivery-zones-title",
+  "pharmacy-references-title",
+  "pharmacy-promotions-title",
+  "pharmacy-orders-title",
+  "pharmacy-report-title",
+  "pharmacy-inventory-title",
+  "pharmacy-movements-title",
+  "pharmacy-quarantined-returns-title",
+  "pharmacy-incidents-title",
+]);
+
+function applyDashboardScope(scope) {
+  const pharmacyOnly = scope === "PHARMACY";
+  for (const panel of dashboardPanel.querySelectorAll(".section-panel")) {
+    const label = panel.getAttribute("aria-labelledby") || "";
+    if (label === "pharmacy-staff-roles-title") {
+      panel.hidden = pharmacyOnly;
+      continue;
+    }
+    if (!pharmacyOnly) {
+      if (panel.dataset.nexaScopeHidden === "true") {
+        panel.hidden = false;
+        delete panel.dataset.nexaScopeHidden;
+      }
+      continue;
+    }
+    if (PHARMACY_ADMIN_PANEL_LABELS.has(label)) {
+      if (panel.dataset.nexaScopeHidden === "true") {
+        panel.hidden = false;
+        delete panel.dataset.nexaScopeHidden;
+      }
+    } else if (!panel.hidden) {
+      panel.dataset.nexaScopeHidden = "true";
+      panel.hidden = true;
+    }
+  }
+  dashboardHeading.textContent = pharmacyOnly ? "Console pharmacie NEXARIS" : "Console administrative";
+}
+
 async function loadDashboard({ preserveMessage = false } = {}) {
   if (!currentUser) return;
   const wasDashboardVisible = !dashboardPanel.hidden;
@@ -837,6 +879,26 @@ async function loadDashboard({ preserveMessage = false } = {}) {
   if (!preserveMessage) setDashboardMessage("");
   updateLoadingState(true);
   try {
+    const access = await requestNexaAdminFunction(currentUser, "nexaAdminDashboardAccess");
+    if (sequence !== loadSequence || !currentUser) return;
+    if (access.scope !== "ROOT" && access.scope !== "PHARMACY") throw new NexaAdminError("invalid-admin-scope", "La portée du compte administrateur n’est pas valide.", 502);
+    applyDashboardScope(access.scope);
+    loginPanel.hidden = true;
+    dashboardPanel.hidden = false;
+    accountActions.hidden = false;
+    accountLabel.textContent = currentUser.email || (access.scope === "PHARMACY" ? "Administrateur pharmacie" : "Administrateur autorisé");
+    if (!wasDashboardVisible) dashboardHeading.focus({ preventScroll: true });
+    if (access.scope === "PHARMACY") {
+      setDashboardMessage("Accès limité aux opérations pharmacie NEXARIS.");
+      void loadPharmacyAdmin(currentUser);
+      void loadPharmacyOrdersAdmin(currentUser);
+      void loadPharmacyReportAdmin(currentUser);
+      void loadPharmacyIncidentsAdmin(currentUser);
+      void loadPharmacyReferencesAdmin(currentUser);
+      void loadPharmacyPromotionsAdmin(currentUser);
+      void loadPharmacyDeliveryZonesAdmin(currentUser);
+      return;
+    }
     const [refundPayload, alertPayload] = await Promise.all([
       requestNexaAdminFunction(currentUser, "nexaAdminWalletRefunds"),
       requestNexaAdminFunction(currentUser, "nexaAdminPaymentSettlementAlerts"),
@@ -850,11 +912,6 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     paymentAlertsHasMore = alertPayload.hasMore === true && paymentAlertsCursor !== null;
     renderWalletRefunds(refunds);
     renderAlerts(alerts);
-    loginPanel.hidden = true;
-    dashboardPanel.hidden = false;
-    accountActions.hidden = false;
-    accountLabel.textContent = currentUser.email || "Administrateur autorisé";
-    if (!wasDashboardVisible) dashboardHeading.focus({ preventScroll: true });
     void loadTransactionFeeSettings();
     void loadProfessionalCommissionAdmin(currentUser);
     void loadAppointmentsAdmin(currentUser, { reset: true });
@@ -882,8 +939,12 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     void loadPharmacyReferencesAdmin(currentUser);
     void loadPharmacyPromotionsAdmin(currentUser);
     void loadPharmacyDeliveryZonesAdmin(currentUser);
+    void loadPharmacyStaffAdmin(currentUser);
     loadLabSupportAdmin(currentUser);
   } catch (error) {
+    if (error instanceof NexaAdminError && error.code === "administrator-required") {
+      try { await firebaseAuthActions.signOut(auth); } catch { /* The dashboard stays hidden below if sign-out is unavailable. */ }
+    }
     if (sequence !== loadSequence) return;
     dashboardPanel.hidden = true;
     accountActions.hidden = false;
@@ -1028,6 +1089,7 @@ firebaseAuthActions.onAuthStateChanged(auth, (user) => {
     clearPharmacyReferencesAdmin();
     clearPharmacyPromotionsAdmin();
     clearPharmacyDeliveryZonesAdmin();
+    clearPharmacyStaffAdmin();
     updateLoadingState(false);
   }
 });
