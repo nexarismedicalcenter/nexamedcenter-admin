@@ -13,6 +13,10 @@ const inventoryLoading = document.querySelector("#pharmacy-inventory-loading");
 const inventoryEmpty = document.querySelector("#pharmacy-inventory-empty");
 const inventoryMessage = document.querySelector("#pharmacy-inventory-message");
 const inventoryMoreButton = document.querySelector("#pharmacy-inventory-more");
+const stockSettingsForm = document.querySelector("#pharmacy-stock-settings-form");
+const stockSettingsInput = document.querySelector("#pharmacy-stock-low-default");
+const stockSettingsSaveButton = document.querySelector("#pharmacy-stock-settings-save");
+const stockSettingsMessage = document.querySelector("#pharmacy-stock-settings-message");
 const alertList = document.querySelector("#pharmacy-alert-list");
 const alertSummary = document.querySelector("#pharmacy-alert-summary");
 const alertsEmpty = document.querySelector("#pharmacy-alerts-empty");
@@ -63,6 +67,7 @@ let quarantinedReturnsHaveMore = false;
 let quarantinedReturnsRequestSequence = 0;
 let quarantinedReturnsBusy = false;
 let inventoryBusy = false;
+let stockSettingsBusy = false;
 let alertScanBusy = false;
 let alertScanSequence = 0;
 let persistedAlerts = [];
@@ -96,6 +101,55 @@ function setInventoryMessage(value, isError = false) {
   inventoryMessage.textContent = value || "";
   inventoryMessage.hidden = !value;
   inventoryMessage.classList.toggle("message--error", isError);
+}
+
+function setStockSettingsMessage(value, isError = false) {
+  stockSettingsMessage.textContent = value || "";
+  stockSettingsMessage.hidden = !value;
+  stockSettingsMessage.classList.toggle("message--error", isError);
+}
+
+async function loadPharmacyStockSettings(user) {
+  if (!user) return;
+  try {
+    const response = await requestNexaAdminFunction(user, "nexaAdminPharmacySettings");
+    if (activeUser !== user) return;
+    const value = response?.settings?.lowStockDefault;
+    if (!Number.isSafeInteger(value) || value < 0 || value > 100_000) {
+      throw new NexaAdminError("invalid-pharmacy-settings", "Le seuil global reçu n’est pas valide.", 502);
+    }
+    stockSettingsInput.value = String(value);
+    setStockSettingsMessage("");
+  } catch (error) {
+    if (activeUser === user) setStockSettingsMessage(error instanceof NexaAdminError ? error.message : "Le seuil global ne peut pas être chargé.", true);
+  }
+}
+
+async function savePharmacyStockSettings(event) {
+  event.preventDefault();
+  const user = activeUser;
+  if (!user || stockSettingsBusy) return;
+  const value = Number(stockSettingsInput.value);
+  if (!Number.isSafeInteger(value) || value < 0 || value > 100_000) {
+    setStockSettingsMessage("Saisissez un nombre entier entre 0 et 100 000.", true);
+    stockSettingsInput.focus();
+    return;
+  }
+  stockSettingsBusy = true;
+  stockSettingsSaveButton.disabled = true;
+  setStockSettingsMessage("");
+  try {
+    const response = await requestNexaAdminFunction(user, "nexaAdminPharmacySettings", "POST", { lowStockDefault: value });
+    if (activeUser !== user) return;
+    if (response?.settings?.lowStockDefault !== value) throw new NexaAdminError("invalid-pharmacy-settings", "Le seuil enregistré n’a pas été confirmé.", 502);
+    setStockSettingsMessage("Seuil enregistré. Les alertes persistantes seront recalculées lors de la prochaine analyse complète.");
+    await loadInventoryAdmin(user);
+  } catch (error) {
+    if (activeUser === user) setStockSettingsMessage(error instanceof NexaAdminError ? error.message : "Le seuil global n’a pas pu être enregistré.", true);
+  } finally {
+    stockSettingsBusy = false;
+    stockSettingsSaveButton.disabled = false;
+  }
 }
 
 function setMovementsMessage(value, isError = false) {
@@ -715,7 +769,7 @@ export async function loadPharmacyAdmin(user, preserveMessage = false) {
     if (productsRequestSequence === sequence) loading.hidden = true;
   }
   if (activeUser !== user) return;
-  await Promise.all([loadInventoryAdmin(user), loadStockMovementsAdmin(user), loadPersistentAlerts(user), loadQuarantinedReturns(user)]);
+  await Promise.all([loadPharmacyStockSettings(user), loadInventoryAdmin(user), loadStockMovementsAdmin(user), loadPersistentAlerts(user), loadQuarantinedReturns(user)]);
 }
 
 export function clearPharmacyAdmin() {
@@ -746,6 +800,7 @@ export function clearPharmacyAdmin() {
   movementsCursor = "";
   movementsHaveMore = false;
   inventoryBusy = false;
+  stockSettingsBusy = false;
   alertScanBusy = false;
   persistedAlerts = [];
   persistedAlertCursor = "";
@@ -773,6 +828,9 @@ export function clearPharmacyAdmin() {
   alertScanStatus.textContent = "";
   alertScanStatus.classList.remove("message--error");
   setInventoryMessage("");
+  stockSettingsInput.value = "";
+  stockSettingsSaveButton.disabled = false;
+  setStockSettingsMessage("");
   persistentAlertList.replaceChildren();
   persistentAlertCount.textContent = "0";
   persistentAlertLoading.hidden = true;
@@ -803,3 +861,4 @@ quarantinedReturnMoreButton.addEventListener("click", () => { if (activeUser) vo
 alertScanButton.addEventListener("click", () => { if (activeUser) void scanAllInventoryAlerts(activeUser); });
 persistentAlertMoreButton.addEventListener("click", () => { if (activeUser) void loadPersistentAlerts(activeUser, true); });
 persistentAlertStatus.addEventListener("change", () => { if (activeUser) void loadPersistentAlerts(activeUser); });
+stockSettingsForm.addEventListener("submit", savePharmacyStockSettings);

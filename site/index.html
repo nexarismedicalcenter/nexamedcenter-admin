@@ -724,6 +724,16 @@
         </div>
         <p id="pharmacy-inventory-message" class="message" role="status" aria-live="polite" hidden></p>
         <p id="pharmacy-inventory-loading" class="loading" role="status" hidden>Chargement de l’inventaire pharmacie…</p>
+        <form id="pharmacy-stock-settings-form" class="pharmacy-stock-settings" novalidate>
+          <label for="pharmacy-stock-low-default">Seuil global de stock bas
+            <input id="pharmacy-stock-low-default" name="lowStockDefault" type="number" min="0" max="100000" step="1" required inputmode="numeric">
+            <small>Déclenche une alerte lorsque le stock disponible atteint ce nombre. Un seuil configuré sur un produit reste prioritaire. 0 désactive les alertes de stock bas par défaut, sans désactiver les alertes de rupture.</small>
+          </label>
+          <div class="pharmacy-stock-settings__actions">
+            <button id="pharmacy-stock-settings-save" class="button button--secondary" type="submit">Enregistrer le seuil</button>
+            <p id="pharmacy-stock-settings-message" class="message" role="status" aria-live="polite" hidden></p>
+          </div>
+        </form>
         <h3>Alertes d’inventaire</h3>
         <div class="form-actions">
           <button id="pharmacy-alerts-scan" class="button button--secondary" type="button">Analyser tout l’inventaire</button>

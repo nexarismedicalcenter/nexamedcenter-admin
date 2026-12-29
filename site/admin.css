@@ -341,6 +341,13 @@ button { cursor: pointer; }
 .pharmacy-alert-summary__item { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .8rem; border: 1px solid #dbe8e2; border-radius: .75rem; background: #fff; }
 .pharmacy-alert-summary__item span { color: var(--muted); font-size: .82rem; line-height: 1.4; }
 .pharmacy-alert-summary__item strong { color: var(--brand-strong); font-size: 1.1rem; }
+.pharmacy-stock-settings { display:grid; grid-template-columns:minmax(180px, 1fr) minmax(220px, 2fr); align-items:end; gap:.8rem; margin:1rem 0; padding:1rem; border:1px solid #dbe8e2; border-radius:.85rem; background:#f8fbf9; }
+.pharmacy-stock-settings > label { display:grid; align-content:start; gap:.35rem; min-width:0; color:#365c52; font-size:.8rem; font-weight:750; }
+.pharmacy-stock-settings input { box-sizing:border-box; width:100%; min-height:42px; padding:.6rem .7rem; border:1px solid #cbdcd5; border-radius:8px; color:var(--ink); background:#fff; font:inherit; font-weight:400; }
+.pharmacy-stock-settings input:focus-visible { outline:3px solid #62b89e; outline-offset:2px; }
+.pharmacy-stock-settings small { color:var(--muted); font-size:.72rem; font-weight:400; line-height:1.45; }
+.pharmacy-stock-settings__actions { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; }
+.pharmacy-stock-settings__actions .message { margin:0; }
 .diagnostic-admin-refund,.pharmacy-admin-order__return { display: grid; gap: .65rem; padding: .8rem; border: 1px solid #dbe8e2; border-radius: 10px; background: #f8fbf9; }
 .diagnostic-admin-refund h4 { margin: 0; color: var(--brand-strong); font-size: .92rem; }
 .diagnostic-admin-refund > label,.pharmacy-admin-order__return > label { display: grid; gap: .35rem; color: #365c52; font-size: .78rem; font-weight: 750; }
@@ -399,6 +406,7 @@ button { cursor: pointer; }
   .diagnostic-offer-heading-actions { width: 100%; justify-content: flex-start; }
   .payment-admin-actions { width: 100%; justify-content: flex-start; }
   .pharmacy-promotions-form { grid-template-columns:1fr; }
+  .pharmacy-stock-settings { grid-template-columns:1fr; }
   .pharmacy-promotions-form__wide,.pharmacy-promotions-form__actions { grid-column:auto; }
   .pharmacy-promotions-form__actions { display:grid; }
   .pharmacy-promotions-form__actions .button { width:100%; }
