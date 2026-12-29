@@ -72,6 +72,138 @@ function readablePaymentMethod(value) {
   return readableStatus(value);
 }
 
+function attachPartialRefundControls(card, order) {
+  const serviceAmount = Number(order.amount);
+  const refundedAmount = Number(order.refundedAmount) || 0;
+  const remainingAmount = serviceAmount - refundedAmount;
+  if (order.paymentStatus !== "PAID" || order.settlementStatus !== "CONFIRMED" || order.refundRequired === true ||
+    !Number.isSafeInteger(serviceAmount) || serviceAmount <= 0 || !Number.isSafeInteger(refundedAmount) || refundedAmount < 0 || remainingAmount <= 0) return;
+
+  const section = element("section", "diagnostic-admin-refund");
+  section.append(element("h4", "", "Remboursement partiel du prix du service"));
+  section.append(element("p", "record-card__meta", `Solde remboursable : ${formatMoney(remainingAmount)}. Les frais de transaction NEXARIS restent exclus.`));
+  const amountLabel = element("label", "", "Montant à rembourser (HTG)");
+  const amountInput = document.createElement("input");
+  amountInput.type = "number";
+  amountInput.min = "1";
+  amountInput.max = String(remainingAmount);
+  amountInput.step = "1";
+  amountInput.inputMode = "numeric";
+  amountInput.required = true;
+  amountInput.setAttribute("aria-label", "Montant du remboursement partiel en HTG");
+  amountLabel.append(amountInput);
+  const methodLabel = element("label", "", "Mode de remboursement");
+  const method = document.createElement("select");
+  method.innerHTML = '<option value="NEXA_WALLET">Créditer le Wallet NEXA</option><option value="CASH_MANUAL">Espèces remises manuellement</option>';
+  methodLabel.append(method);
+  const reasonLabel = element("label", "", "Motif obligatoire (8 caractères minimum)");
+  const reason = document.createElement("textarea");
+  reason.rows = 2;
+  reason.maxLength = 500;
+  reason.minLength = 8;
+  reason.required = true;
+  reasonLabel.append(reason);
+  const receiptLabel = element("label", "", "Référence du reçu obligatoire");
+  const receipt = document.createElement("input");
+  receipt.type = "text";
+  receipt.maxLength = 120;
+  receipt.minLength = 4;
+  receipt.required = true;
+  receiptLabel.append(receipt);
+  receiptLabel.hidden = true;
+  const confirmLabel = element("label", "diagnostic-admin-refund__confirm");
+  const confirm = document.createElement("input");
+  confirm.type = "checkbox";
+  const confirmText = element("span", "", "Je confirme qu’aucun remboursement externe n’a déjà été effectué.");
+  confirmLabel.append(confirm, confirmText);
+  const status = element("p", "message");
+  status.hidden = true;
+  const submit = element("button", "button button--secondary", "Enregistrer le remboursement");
+  submit.type = "button";
+  const historyButton = element("button", "button", "Afficher l’historique des remboursements partiels");
+  historyButton.type = "button";
+  const history = element("div", "diagnostic-admin-refund__history");
+  history.hidden = true;
+  section.append(amountLabel, methodLabel, receiptLabel, reasonLabel, confirmLabel, submit, historyButton, status, history);
+  historyButton.addEventListener("click", async () => {
+    if (!adminUser || historyButton.disabled) return;
+    const user = adminUser;
+    const currentGeneration = generation;
+    historyButton.disabled = true;
+    history.hidden = false;
+    history.replaceChildren(element("p", "loading", "Chargement de l’historique…"));
+    try {
+      const resourceType = order.kind === "laboratory" ? "laboratory-order" : "imaging-order";
+      const payload = await requestNexaAdminFunction(user, "nexaAdminPartialServiceRefunds", "GET", undefined, { resourceType, resourceId: order.id });
+      if (adminUser !== user || currentGeneration !== generation) return;
+      const entries = Array.isArray(payload.refunds) ? payload.refunds : [];
+      history.replaceChildren(...(entries.length ? entries.map((refund) => {
+        const row = element("article", "record-card");
+        row.append(element("strong", "", `${formatMoney(refund.amount)} · ${refund.refundMethod === "CASH_MANUAL" ? "Espèces remises" : "Wallet NEXA"}`));
+        row.append(element("p", "record-card__meta", `${formatDate(refund.createdAt)} · ${refund.reason || "Motif non enregistré"}${refund.receiptReference ? ` · Reçu ${refund.receiptReference}` : ""}`));
+        return row;
+      }) : [element("p", "record-card__meta", "Aucun remboursement partiel consigné pour cette commande.")]));
+    } catch (error) {
+      if (adminUser === user && currentGeneration === generation) history.replaceChildren(element("p", "message message--error", error instanceof Error ? error.message : "L’historique n’est pas accessible."));
+    } finally {
+      if (adminUser === user && currentGeneration === generation) historyButton.disabled = false;
+    }
+  });
+  method.addEventListener("change", () => {
+    const cash = method.value === "CASH_MANUAL";
+    receiptLabel.hidden = !cash;
+    receipt.required = cash;
+    confirmText.textContent = cash
+      ? "Je confirme que les espèces ont déjà été remises et que le reçu indiqué est exact."
+      : "Je confirme qu’aucun remboursement externe n’a déjà été effectué.";
+  });
+  submit.addEventListener("click", async () => {
+    if (!adminUser || submit.disabled) return;
+    const amount = Number(amountInput.value);
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > remainingAmount || reason.value.trim().length < 8 || !confirm.checked ||
+      (method.value === "CASH_MANUAL" && receipt.value.trim().length < 4)) {
+      status.textContent = "Vérifiez le montant, le motif, la confirmation et le reçu en espèces.";
+      status.hidden = false;
+      status.classList.add("message--error");
+      return;
+    }
+    const user = adminUser;
+    const currentGeneration = generation;
+    if (!section.dataset.requestId) section.dataset.requestId = crypto.randomUUID();
+    submit.disabled = true;
+    status.textContent = "Enregistrement du remboursement…";
+    status.hidden = false;
+    status.classList.remove("message--error");
+    try {
+      const result = await requestNexaAdminFunction(user, "nexaAdminPartialServiceRefunds", "POST", {
+        resourceType: order.kind === "laboratory" ? "laboratory-order" : "imaging-order",
+        resourceId: order.id,
+        amount,
+        reason: reason.value.trim(),
+        refundMethod: method.value,
+        ...(method.value === "CASH_MANUAL" ? { receiptReference: receipt.value.trim() } : {}),
+        requestId: section.dataset.requestId,
+        confirmAction: true,
+      });
+      if (adminUser !== user || currentGeneration !== generation) return;
+      section.dataset.requestId = "";
+      status.textContent = result.alreadyProcessed
+        ? "Cette demande de remboursement était déjà enregistrée."
+        : `Remboursement consigné. Solde restant : ${formatMoney(Number(result.remainingAmount) || 0)}.`;
+      status.classList.remove("message--error");
+      void loadPage(true);
+    } catch (error) {
+      if (adminUser === user && currentGeneration === generation) {
+        status.textContent = error instanceof Error ? error.message : "Le remboursement n’a pas pu être enregistré.";
+        status.classList.add("message--error");
+      }
+    } finally {
+      if (adminUser === user && currentGeneration === generation) submit.disabled = false;
+    }
+  });
+  card.append(section);
+}
+
 function renderOrder(order) {
   const card = element("article", "record-card diagnostic-admin-order");
   const kind = order.kind === "laboratory" ? "Nexa - Lab" : "Nexa - Imaging";
@@ -87,6 +219,7 @@ function renderOrder(order) {
     String(Number(order.itemCount) || 0) + " service(s) · Prix : " + formatMoney(order.amount) +
     " · Frais : " + formatMoney(order.transactionFee) +
     " · Total : " + formatMoney(order.totalAmount)));
+  attachPartialRefundControls(card, order);
   return card;
 }
 

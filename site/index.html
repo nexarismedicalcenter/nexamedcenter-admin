@@ -161,7 +161,7 @@
           <div>
             <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
             <h2 id="diagnostic-orders-admin-title">Commandes de laboratoire et d’imagerie</h2>
-            <p>Suivez les commandes, leurs états et les montants. Cette vue n’affiche aucune identité patient ni aucun détail d’examen.</p>
+            <p>Suivez les commandes, consignez un remboursement partiel du prix du service avec motif, et gardez les frais NEXARIS hors remboursement. Cette vue n’affiche aucune identité patient ni aucun détail d’examen.</p>
           </div>
           <button id="diagnostic-orders-reload" class="button button--secondary" type="button">Actualiser les commandes</button>
         </div>
@@ -477,7 +477,7 @@
           <div>
             <p class="eyebrow">Nexa - Pharma · Commandes</p>
             <h2 id="pharmacy-orders-title">Commandes pharmacie</h2>
-            <p>Suivez les états opérationnels et financiers. Les articles détaillés, le contrôle limité du lien d’ordonnance et l’historique ne sont ouverts qu’à la demande; le contenu médical et l’identité du patient ne sont pas affichés.</p>
+            <p>Suivez les états opérationnels, consignez un remboursement partiel avec motif, et placez un retour de médicament en quarantaine sans le réintégrer au stock vendable. Les articles détaillés, le contrôle limité du lien d’ordonnance et l’historique ne sont ouverts qu’à la demande; le contenu médical et l’identité du patient ne sont pas affichés.</p>
           </div>
           <div class="pharmacy-orders-heading-actions">
             <span id="pharmacy-orders-count" class="count-badge">—</span>
@@ -584,6 +584,24 @@
         <div id="pharmacy-movements-list" class="record-list"></div>
         <div class="form-actions">
           <button id="pharmacy-movements-more" class="button button--secondary" type="button" hidden>Charger les mouvements précédents</button>
+        </div>
+      </section>
+
+      <section class="panel section-panel" aria-labelledby="pharmacy-quarantined-returns-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Pharma · Sécurité des médicaments</p>
+            <h2 id="pharmacy-quarantined-returns-title">Retours en quarantaine</h2>
+            <p>Chaque retour est isolé avec son motif. Ces quantités ne sont jamais réintégrées au stock vendable.</p>
+          </div>
+          <span id="pharmacy-quarantined-returns-count" class="count-badge">—</span>
+        </div>
+        <p id="pharmacy-quarantined-returns-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="pharmacy-quarantined-returns-loading" class="loading" role="status" hidden>Chargement des retours en quarantaine…</p>
+        <p id="pharmacy-quarantined-returns-empty" class="empty-state" hidden>Aucun retour en quarantaine enregistré.</p>
+        <div id="pharmacy-quarantined-returns-list" class="record-list"></div>
+        <div class="form-actions">
+          <button id="pharmacy-quarantined-returns-more" class="button button--secondary" type="button" hidden>Charger les retours précédents</button>
         </div>
       </section>
 

@@ -258,6 +258,17 @@ button { cursor: pointer; }
 .pharmacy-alert-summary__item { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .8rem; border: 1px solid #dbe8e2; border-radius: .75rem; background: #fff; }
 .pharmacy-alert-summary__item span { color: var(--muted); font-size: .82rem; line-height: 1.4; }
 .pharmacy-alert-summary__item strong { color: var(--brand-strong); font-size: 1.1rem; }
+.diagnostic-admin-refund,.pharmacy-admin-order__return { display: grid; gap: .65rem; padding: .8rem; border: 1px solid #dbe8e2; border-radius: 10px; background: #f8fbf9; }
+.diagnostic-admin-refund h4 { margin: 0; color: var(--brand-strong); font-size: .92rem; }
+.diagnostic-admin-refund > label,.pharmacy-admin-order__return > label { display: grid; gap: .35rem; color: #365c52; font-size: .78rem; font-weight: 750; }
+.diagnostic-admin-refund :is(input,select,textarea),.pharmacy-admin-order__return :is(input,textarea) { box-sizing: border-box; width: 100%; min-height: 42px; padding: .55rem .65rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; font-weight: 400; }
+.diagnostic-admin-refund textarea,.pharmacy-admin-order__return textarea { min-height: 58px; resize: vertical; }
+.diagnostic-admin-refund :is(input,select,textarea):focus-visible,.pharmacy-admin-order__return :is(input,textarea):focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.diagnostic-admin-refund__confirm { display: flex!important; align-items: flex-start; gap: .55rem!important; color: #4c6b62!important; font-size: .8rem!important; line-height: 1.5; font-weight: 500!important; }
+.diagnostic-admin-refund__confirm input { width: 18px!important; min-height: 18px!important; margin: .1rem 0 0; accent-color: var(--brand-strong); }
+.diagnostic-admin-refund__history { display: grid; gap: .45rem; }
+.diagnostic-admin-refund__history[hidden] { display: none; }
+.diagnostic-admin-refund .button,.pharmacy-admin-order__return .button { justify-self: start; }
 .nursing-period-time-fields input:focus-visible,.nursing-period-time-fields select:focus-visible,.nursing-zone-fields input:focus-visible,.nursing-review-card textarea:focus-visible,.nursing-day-list input:focus-visible,.nursing-zone-heading input:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
 @media(max-width:720px) {
   .login-layout { grid-template-columns: 1fr; gap: 1.5rem; margin: 1rem auto; }
@@ -309,6 +320,7 @@ button { cursor: pointer; }
   .pharmacy-orders-heading-actions { align-items: stretch; flex-direction: column; }
   .pharmacy-orders-heading-actions .button { width: 100%; }
   .pharmacy-admin-order__refund-link { width: 100%; justify-content: center; }
+  .diagnostic-admin-refund .button,.pharmacy-admin-order__return .button { width: 100%; }
 }
 
 @media(max-width:650px){.diagnostic-orders-controls{grid-template-columns:minmax(0,1fr)}}

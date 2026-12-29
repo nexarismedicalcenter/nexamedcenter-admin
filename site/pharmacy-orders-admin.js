@@ -81,6 +81,135 @@ function refundLink(order) {
   return link;
 }
 
+function attachPartialRefundControls(card, order) {
+  const serviceAmount = Number(order.amount);
+  const refundedAmount = Number(order.refundedAmount) || 0;
+  const remainingAmount = serviceAmount - refundedAmount;
+  if (order.paymentStatus !== "PAID" || order.settlementStatus !== "CONFIRMED" || order.refundRequired === true ||
+    !Number.isSafeInteger(serviceAmount) || serviceAmount <= 0 || !Number.isSafeInteger(refundedAmount) || refundedAmount < 0 || remainingAmount <= 0) return;
+  const section = element("section", "diagnostic-admin-refund");
+  section.append(element("h4", "", "Remboursement partiel du prix du service"));
+  section.append(element("p", "record-card__meta", `Solde remboursable : ${formatMoney(remainingAmount)}. Les frais de transaction restent à NEXARIS.`));
+  const amountLabel = element("label", "", "Montant à rembourser (HTG)");
+  const amountInput = document.createElement("input");
+  amountInput.type = "number"; amountInput.min = "1"; amountInput.max = String(remainingAmount); amountInput.step = "1"; amountInput.inputMode = "numeric"; amountInput.required = true;
+  amountInput.setAttribute("aria-label", "Montant du remboursement partiel en HTG");
+  amountLabel.append(amountInput);
+  const methodLabel = element("label", "", "Mode de remboursement");
+  const method = document.createElement("select");
+  method.innerHTML = '<option value="NEXA_WALLET">Créditer le Wallet NEXA</option><option value="CASH_MANUAL">Espèces remises manuellement</option>';
+  methodLabel.append(method);
+  const receiptLabel = element("label", "", "Référence du reçu obligatoire");
+  const receipt = document.createElement("input"); receipt.type = "text"; receipt.minLength = 4; receipt.maxLength = 120; receipt.required = true;
+  receiptLabel.append(receipt); receiptLabel.hidden = true;
+  const reasonLabel = element("label", "", "Motif obligatoire (8 caractères minimum)");
+  const reason = document.createElement("textarea"); reason.rows = 2; reason.minLength = 8; reason.maxLength = 500; reason.required = true;
+  reasonLabel.append(reason);
+  const confirmLabel = element("label", "diagnostic-admin-refund__confirm");
+  const confirm = document.createElement("input"); confirm.type = "checkbox";
+  const confirmText = element("span", "", "Je confirme qu’aucun remboursement externe n’a déjà été effectué.");
+  confirmLabel.append(confirm, confirmText);
+  const status = element("p", "message"); status.hidden = true;
+  const submit = element("button", "button button--secondary", "Enregistrer le remboursement"); submit.type = "button";
+  const historyButton = element("button", "button", "Afficher l’historique des remboursements partiels"); historyButton.type = "button";
+  const history = element("div", "diagnostic-admin-refund__history"); history.hidden = true;
+  section.append(amountLabel, methodLabel, receiptLabel, reasonLabel, confirmLabel, submit, historyButton, status, history);
+  historyButton.addEventListener("click", async () => {
+    if (!adminUser || historyButton.disabled) return;
+    const user = adminUser; const currentGeneration = generation;
+    historyButton.disabled = true; history.hidden = false; history.replaceChildren(element("p", "loading", "Chargement de l’historique…"));
+    try {
+      const payload = await requestNexaAdminFunction(user, "nexaAdminPartialServiceRefunds", "GET", undefined, { resourceType: "pharmacy-order", resourceId: order.id });
+      if (adminUser !== user || currentGeneration !== generation) return;
+      const entries = Array.isArray(payload.refunds) ? payload.refunds : [];
+      history.replaceChildren(...(entries.length ? entries.map((refund) => {
+        const row = element("article", "record-card");
+        row.append(element("strong", "", `${formatMoney(refund.amount)} · ${refund.refundMethod === "CASH_MANUAL" ? "Espèces remises" : "Wallet NEXA"}`));
+        row.append(element("p", "record-card__meta", `${formatDate(refund.createdAt)} · ${refund.reason || "Motif non enregistré"}${refund.receiptReference ? ` · Reçu ${refund.receiptReference}` : ""}`));
+        return row;
+      }) : [element("p", "record-card__meta", "Aucun remboursement partiel consigné pour cette commande.")]));
+    } catch (error) {
+      if (adminUser === user && currentGeneration === generation) history.replaceChildren(element("p", "message message--error", error instanceof Error ? error.message : "L’historique n’est pas accessible."));
+    } finally {
+      if (adminUser === user && currentGeneration === generation) historyButton.disabled = false;
+    }
+  });
+  method.addEventListener("change", () => {
+    const cash = method.value === "CASH_MANUAL";
+    receiptLabel.hidden = !cash; receipt.required = cash;
+    confirmText.textContent = cash ? "Je confirme que les espèces ont déjà été remises et que le reçu indiqué est exact." : "Je confirme qu’aucun remboursement externe n’a déjà été effectué.";
+  });
+  submit.addEventListener("click", async () => {
+    if (!adminUser || submit.disabled) return;
+    const amount = Number(amountInput.value);
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > remainingAmount || reason.value.trim().length < 8 || !confirm.checked ||
+      (method.value === "CASH_MANUAL" && receipt.value.trim().length < 4)) {
+      status.textContent = "Vérifiez le montant, le motif, la confirmation et le reçu en espèces."; status.hidden = false; status.classList.add("message--error"); return;
+    }
+    const user = adminUser; const currentGeneration = generation;
+    if (!section.dataset.requestId) section.dataset.requestId = crypto.randomUUID();
+    submit.disabled = true; status.textContent = "Enregistrement du remboursement…"; status.hidden = false; status.classList.remove("message--error");
+    try {
+      const result = await requestNexaAdminFunction(user, "nexaAdminPartialServiceRefunds", "POST", {
+        resourceType: "pharmacy-order", resourceId: order.id, amount, reason: reason.value.trim(), refundMethod: method.value,
+        ...(method.value === "CASH_MANUAL" ? { receiptReference: receipt.value.trim() } : {}), requestId: section.dataset.requestId, confirmAction: true,
+      });
+      if (adminUser !== user || currentGeneration !== generation) return;
+      section.dataset.requestId = "";
+      status.textContent = result.alreadyProcessed ? "Cette demande était déjà enregistrée." : `Remboursement consigné. Solde restant : ${formatMoney(Number(result.remainingAmount) || 0)}.`;
+      void loadPage(true);
+    } catch (error) {
+      if (adminUser === user && currentGeneration === generation) { status.textContent = error instanceof Error ? error.message : "Le remboursement n’a pas pu être enregistré."; status.hidden = false; status.classList.add("message--error"); }
+    } finally {
+      if (adminUser === user && currentGeneration === generation) submit.disabled = false;
+    }
+  });
+  card.append(section);
+}
+
+function attachQuarantineReturnControls(row, detail, item) {
+  const order = detail.order || {};
+  const returned = Number(item.returnedQuantity) || 0;
+  const returnable = Number(item.returnableQuantity) || 0;
+  if (returned > 0) row.append(element("p", "record-card__meta", `${returned} unité(s) déjà placée(s) en quarantaine; elles ne reviennent pas au stock vendable.`));
+  if (order.status !== "COMPLETED" || order.paymentStatus !== "PAID" || order.settlementStatus !== "CONFIRMED" || returnable <= 0) return;
+  const controls = element("div", "pharmacy-admin-order__return");
+  controls.append(element("p", "record-card__meta", `Retour possible : jusqu’à ${returnable} unité(s). Toute unité retournée sera isolée en quarantaine et ne sera pas remise en vente.`));
+  const quantityLabel = element("label", "", "Quantité retournée");
+  const quantity = document.createElement("input"); quantity.type = "number"; quantity.min = "1"; quantity.max = String(returnable); quantity.step = "1"; quantity.required = true;
+  quantityLabel.append(quantity);
+  const reasonLabel = element("label", "", "Motif du retour (8 caractères minimum)");
+  const reason = document.createElement("textarea"); reason.rows = 2; reason.minLength = 8; reason.maxLength = 500; reason.required = true;
+  reasonLabel.append(reason);
+  const status = element("p", "message"); status.hidden = true;
+  const submit = element("button", "button button--danger", "Enregistrer le retour en quarantaine"); submit.type = "button";
+  controls.append(quantityLabel, reasonLabel, submit, status);
+  submit.addEventListener("click", async () => {
+    if (!adminUser || submit.disabled) return;
+    const amount = Number(quantity.value);
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > returnable || reason.value.trim().length < 8) {
+      status.textContent = "Vérifiez la quantité et le motif du retour."; status.hidden = false; status.classList.add("message--error"); return;
+    }
+    const user = adminUser; const currentGeneration = generation;
+    if (!controls.dataset.requestId) controls.dataset.requestId = crypto.randomUUID();
+    submit.disabled = true; status.textContent = "Enregistrement du retour en quarantaine…"; status.hidden = false; status.classList.remove("message--error");
+    try {
+      await requestNexaAdminFunction(user, "nexaAdminPharmacyOrders", "POST", {
+        action: "RETURN_QUARANTINE", orderId: order.id, itemIndex: item.lineIndex, quantity: amount, reason: reason.value.trim(), requestId: controls.dataset.requestId,
+      });
+      if (adminUser !== user || currentGeneration !== generation) return;
+      controls.dataset.requestId = "";
+      status.textContent = "Retour enregistré en quarantaine. La quantité vendable n’a pas été augmentée.";
+      void loadPage(true);
+    } catch (error) {
+      if (adminUser === user && currentGeneration === generation) { status.textContent = error instanceof Error ? error.message : "Le retour n’a pas pu être enregistré."; status.hidden = false; status.classList.add("message--error"); }
+    } finally {
+      if (adminUser === user && currentGeneration === generation) submit.disabled = false;
+    }
+  });
+  row.append(controls);
+}
+
 function renderHistory(events) {
   const section = document.createElement("section");
   section.className = "pharmacy-admin-order__history";
@@ -152,6 +281,7 @@ function renderDetail(detail) {
     row.append(element("strong", "", item.name || "Produit pharmacie"));
     if (description) row.append(element("p", "record-card__meta", description));
     row.append(element("p", "record-card__meta", `Quantité : ${item.quantity} · Prix unitaire : ${formatMoney(item.unitPrice)} · Ligne : ${formatMoney(item.lineTotal)}${item.prescriptionRequired ? " · Ordonnance requise" : ""}`));
+    attachQuarantineReturnControls(row, detail, item);
     items.append(row);
   }
   if (!items.childElementCount) items.append(element("li", "record-card__meta", "Aucun article disponible dans la projection de commande."));
@@ -170,6 +300,8 @@ function renderOrder(order) {
   card.append(element("p", "record-card__meta", `${order.providerName || "Pharmacie NEXA"} · ${formatDate(order.createdAt)}`));
   card.append(element("p", "record-card__meta", `Paiement : ${readable(order.paymentStatus)} · Règlement : ${readable(order.settlementStatus)} · Mode : ${paymentMethod(order.paymentMethod)} · Remise : ${readable(order.deliveryMethod)}${refundStatus(order)}`));
   card.append(element("p", "record-card__amount", `${order.itemCount} article(s) · Montant avant frais : ${formatMoney(order.amount)} · Frais : ${formatMoney(order.transactionFee)} · Total payé : ${formatMoney(order.totalAmount)}`));
+  if (Number(order.refundedAmount) > 0) card.append(element("p", "record-card__meta", `Remboursements déjà consignés : ${formatMoney(order.refundedAmount)} · ${readable(order.refundStatus)}`));
+  attachPartialRefundControls(card, { ...order, kind: "pharmacy" });
   if (order.requiresPrescription) card.append(element("p", "record-card__meta", "Commande liée à une ordonnance NEXA. Le contenu de l’ordonnance n’est pas affiché ici."));
   const refundAction = refundLink(order);
   if (refundAction) card.append(refundAction);

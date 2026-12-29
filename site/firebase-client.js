@@ -75,7 +75,7 @@ export async function requestNexaAdminFunction(user, functionName, method = "GET
   const queryString = new URLSearchParams();
   if (query !== undefined) {
     if (!query || typeof query !== "object" || Array.isArray(query) ||
-      Object.keys(query).some((key) => !["cursor", "applicationsCursor", "photosCursor", "type", "providerUid", "documentId", "ticketId", "from", "to"].includes(key))) {
+      Object.keys(query).some((key) => !["cursor", "applicationsCursor", "photosCursor", "type", "providerUid", "documentId", "ticketId", "resourceType", "resourceId", "from", "to"].includes(key))) {
       throw new NexaAdminError("invalid-admin-query", "Les paramètres de cette demande ne sont pas valides.", 400);
     }
     if (query.cursor !== undefined) {
@@ -114,6 +114,18 @@ export async function requestNexaAdminFunction(user, functionName, method = "GET
         throw new NexaAdminError("invalid-admin-query", "Le numéro du ticket n’est pas valide.", 400);
       }
       queryString.set("ticketId", query.ticketId);
+    }
+    if (query.resourceType !== undefined) {
+      if (typeof query.resourceType !== "string" || !["pharmacy-order", "laboratory-order", "imaging-order"].includes(query.resourceType)) {
+        throw new NexaAdminError("invalid-admin-query", "Le type de commande n’est pas valide.", 400);
+      }
+      queryString.set("resourceType", query.resourceType);
+    }
+    if (query.resourceId !== undefined) {
+      if (typeof query.resourceId !== "string" || !/^[A-Za-z0-9_-]{10,200}$/.test(query.resourceId)) {
+        throw new NexaAdminError("invalid-admin-query", "La référence de commande n’est pas valide.", 400);
+      }
+      queryString.set("resourceId", query.resourceId);
     }
     for (const key of ["from", "to"]) {
       if (query[key] === undefined) continue;

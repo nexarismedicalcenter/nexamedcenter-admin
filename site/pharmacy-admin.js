@@ -31,6 +31,12 @@ const movementsLoading = document.querySelector("#pharmacy-movements-loading");
 const movementsEmpty = document.querySelector("#pharmacy-movements-empty");
 const movementsMessage = document.querySelector("#pharmacy-movements-message");
 const movementsMoreButton = document.querySelector("#pharmacy-movements-more");
+const quarantinedReturnList = document.querySelector("#pharmacy-quarantined-returns-list");
+const quarantinedReturnCount = document.querySelector("#pharmacy-quarantined-returns-count");
+const quarantinedReturnLoading = document.querySelector("#pharmacy-quarantined-returns-loading");
+const quarantinedReturnEmpty = document.querySelector("#pharmacy-quarantined-returns-empty");
+const quarantinedReturnMessage = document.querySelector("#pharmacy-quarantined-returns-message");
+const quarantinedReturnMoreButton = document.querySelector("#pharmacy-quarantined-returns-more");
 
 let activeUser = null;
 let busy = false;
@@ -51,6 +57,11 @@ let movementsCursor = "";
 let movementsHaveMore = false;
 let inventoryRequestSequence = 0;
 let movementsRequestSequence = 0;
+let quarantinedReturns = [];
+let quarantinedReturnsCursor = "";
+let quarantinedReturnsHaveMore = false;
+let quarantinedReturnsRequestSequence = 0;
+let quarantinedReturnsBusy = false;
 let inventoryBusy = false;
 let alertScanBusy = false;
 let alertScanSequence = 0;
@@ -318,7 +329,56 @@ const movementLabels = {
   RELEASE: "Stock libéré",
   ADMIN_LOT_QUARANTINE: "Lot mis en quarantaine",
   ADMIN_LOT_RESTORED: "Lot rétabli",
+  CUSTOMER_RETURN_QUARANTINE: "Retour client placé en quarantaine (non vendable)",
 };
+
+function renderQuarantinedReturns() {
+  quarantinedReturnCount.textContent = String(quarantinedReturns.length);
+  quarantinedReturnList.replaceChildren(...quarantinedReturns.map((item) => {
+    const card = document.createElement("article");
+    card.className = "record-card pharmacy-review-card";
+    card.append(text("div", "record-card__head", `${item.productName || "Produit pharmacie"} · quarantaine`));
+    card.append(text("p", "record-card__meta", `Commande ${item.orderNumber || item.orderId || "référence indisponible"} · ${item.quantity} unité(s) isolée(s)`));
+    card.append(text("p", "record-card__meta", `Produit ${item.productId || "référence indisponible"} · ${formatAlertTime(item.createdAt)}`));
+    card.append(text("p", "record-card__meta", `Motif : ${item.reason || "non enregistré"}`));
+    card.append(text("p", "record-card__meta", "État : non vendable; aucun bouton de réintégration au stock n’est disponible."));
+    return card;
+  }));
+  quarantinedReturnEmpty.hidden = quarantinedReturns.length > 0 || quarantinedReturnsHaveMore;
+  quarantinedReturnMoreButton.hidden = !quarantinedReturnsHaveMore;
+  quarantinedReturnMoreButton.disabled = quarantinedReturnsBusy;
+}
+
+async function loadQuarantinedReturns(user, append = false) {
+  if (!user || quarantinedReturnsBusy) return;
+  const sequence = ++quarantinedReturnsRequestSequence;
+  const cursor = append ? quarantinedReturnsCursor : "";
+  quarantinedReturnsBusy = true;
+  quarantinedReturnLoading.hidden = false;
+  quarantinedReturnMessage.hidden = true;
+  if (!append) { quarantinedReturns = []; quarantinedReturnsCursor = ""; quarantinedReturnsHaveMore = false; renderQuarantinedReturns(); }
+  try {
+    const response = await requestNexaAdminFunction(user, "nexaAdminPharmacyQuarantinedReturns", "GET", undefined, cursor ? { cursor } : undefined);
+    if (activeUser !== user || quarantinedReturnsRequestSequence !== sequence) return;
+    const page = Array.isArray(response.returns) ? response.returns : [];
+    quarantinedReturns = append ? quarantinedReturns.concat(page) : page;
+    quarantinedReturnsCursor = typeof response.nextCursor === "string" ? response.nextCursor : "";
+    quarantinedReturnsHaveMore = response.hasMore === true && Boolean(quarantinedReturnsCursor);
+    renderQuarantinedReturns();
+  } catch (error) {
+    if (activeUser === user && quarantinedReturnsRequestSequence === sequence) {
+      quarantinedReturnMessage.textContent = error instanceof NexaAdminError ? error.message : "Les retours en quarantaine ne sont pas accessibles.";
+      quarantinedReturnMessage.hidden = false;
+      quarantinedReturnMessage.classList.add("message--error");
+    }
+  } finally {
+    if (quarantinedReturnsRequestSequence === sequence) {
+      quarantinedReturnsBusy = false;
+      quarantinedReturnLoading.hidden = true;
+      renderQuarantinedReturns();
+    }
+  }
+}
 
 function renderMovements() {
   movementsCount.textContent = String(stockMovements.length);
@@ -655,13 +715,14 @@ export async function loadPharmacyAdmin(user, preserveMessage = false) {
     if (productsRequestSequence === sequence) loading.hidden = true;
   }
   if (activeUser !== user) return;
-  await Promise.all([loadInventoryAdmin(user), loadStockMovementsAdmin(user), loadPersistentAlerts(user)]);
+  await Promise.all([loadInventoryAdmin(user), loadStockMovementsAdmin(user), loadPersistentAlerts(user), loadQuarantinedReturns(user)]);
 }
 
 export function clearPharmacyAdmin() {
   productsRequestSequence += 1;
   inventoryRequestSequence += 1;
   movementsRequestSequence += 1;
+  quarantinedReturnsRequestSequence += 1;
   alertScanSequence += 1;
   persistentAlertRequestSequence += 1;
   activeUser = null;
@@ -678,6 +739,10 @@ export function clearPharmacyAdmin() {
   inventoryHasMore = false;
   inventoryTotal = 0;
   stockMovements = [];
+  quarantinedReturns = [];
+  quarantinedReturnsCursor = "";
+  quarantinedReturnsHaveMore = false;
+  quarantinedReturnsBusy = false;
   movementsCursor = "";
   movementsHaveMore = false;
   inventoryBusy = false;
@@ -722,11 +787,19 @@ export function clearPharmacyAdmin() {
   movementsEmpty.hidden = false;
   movementsMoreButton.hidden = true;
   setMovementsMessage("");
+  quarantinedReturnList.replaceChildren();
+  quarantinedReturnCount.textContent = "0";
+  quarantinedReturnLoading.hidden = true;
+  quarantinedReturnEmpty.hidden = false;
+  quarantinedReturnMoreButton.hidden = true;
+  quarantinedReturnMessage.textContent = "";
+  quarantinedReturnMessage.hidden = true;
 }
 
 inventoryMoreButton.addEventListener("click", () => { if (activeUser) void loadInventoryAdmin(activeUser, true); });
 productMoreButton.addEventListener("click", () => { void loadMoreProducts(); });
 movementsMoreButton.addEventListener("click", () => { if (activeUser) void loadStockMovementsAdmin(activeUser, true); });
+quarantinedReturnMoreButton.addEventListener("click", () => { if (activeUser) void loadQuarantinedReturns(activeUser, true); });
 alertScanButton.addEventListener("click", () => { if (activeUser) void scanAllInventoryAlerts(activeUser); });
 persistentAlertMoreButton.addEventListener("click", () => { if (activeUser) void loadPersistentAlerts(activeUser, true); });
 persistentAlertStatus.addEventListener("change", () => { if (activeUser) void loadPersistentAlerts(activeUser); });
