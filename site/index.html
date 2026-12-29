@@ -161,7 +161,7 @@
           <div>
             <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
             <h2 id="diagnostic-orders-admin-title">Commandes de laboratoire et d’imagerie</h2>
-            <p>Suivez les commandes, consignez un remboursement partiel du prix du service avec motif, et gardez les frais NEXARIS hors remboursement. Cette vue n’affiche aucune identité patient ni aucun détail d’examen.</p>
+            <p>Suivez les commandes, consultez à la demande les examens et leurs états de résultat, et consignez les remboursements partiels du prix de service. Aucun identifiant patient ni contenu de résultat n’est affiché.</p>
           </div>
           <button id="diagnostic-orders-reload" class="button button--secondary" type="button">Actualiser les commandes</button>
         </div>
@@ -256,6 +256,59 @@
         <p id="diagnostic-offer-empty" class="empty-state" hidden>Aucune offre en attente ou publiée à examiner.</p>
         <div id="diagnostic-offer-list" class="record-list" aria-live="polite"></div>
         <button id="diagnostic-offer-more" class="button button--secondary" type="button" hidden>Charger la suite des offres</button>
+      </section>
+
+      <section id="diagnostic-catalog-admin-panel" class="panel section-panel" aria-labelledby="diagnostic-catalog-admin-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
+            <h2 id="diagnostic-catalog-admin-title">Catalogue maître des examens</h2>
+            <p>Créez des références communes pour classer les offres des laboratoires et centres d’imagerie. Les modifications de ce catalogue ne changent pas le prix des offres ni les commandes déjà créées.</p>
+          </div>
+          <button id="diagnostic-catalog-reload" class="button button--secondary" type="button">Actualiser le catalogue</button>
+        </div>
+        <p id="diagnostic-catalog-message" class="message" role="status" aria-live="polite" hidden></p>
+        <form id="diagnostic-catalog-form" class="diagnostic-catalog-form">
+          <input id="diagnostic-catalog-id" name="id" type="hidden">
+          <label for="diagnostic-catalog-name">Nom de référence</label>
+          <input id="diagnostic-catalog-name" name="name" type="text" maxlength="180" required>
+          <label for="diagnostic-catalog-category">Catégorie générale</label>
+          <input id="diagnostic-catalog-category" name="category" type="text" maxlength="120">
+          <fieldset>
+            <legend>Services autorisés</legend>
+            <label><input name="providerTypes" type="checkbox" value="laboratory"> Nexa - Lab</label>
+            <label><input name="providerTypes" type="checkbox" value="imaging"> Nexa - Imaging</label>
+          </fieldset>
+          <label for="diagnostic-catalog-aliases">Autres noms, séparés par des virgules</label>
+          <input id="diagnostic-catalog-aliases" name="aliases" type="text" maxlength="2000">
+          <div class="diagnostic-catalog-form__details">
+            <label for="diagnostic-catalog-specimen">Type de prélèvement</label>
+            <input id="diagnostic-catalog-specimen" name="specimenType" type="text" maxlength="120">
+            <label for="diagnostic-catalog-region">Région anatomique</label>
+            <input id="diagnostic-catalog-region" name="anatomicalRegion" type="text" maxlength="120">
+            <label for="diagnostic-catalog-technique">Technique</label>
+            <input id="diagnostic-catalog-technique" name="technique" type="text" maxlength="180">
+          </div>
+          <label for="diagnostic-catalog-preparation">Préparation indicative</label>
+          <textarea id="diagnostic-catalog-preparation" name="preparation" rows="3" maxlength="1000"></textarea>
+          <label class="confirm-row"><input id="diagnostic-catalog-active" name="active" type="checkbox" checked> Référence active</label>
+          <div class="diagnostic-catalog-form__actions">
+            <button id="diagnostic-catalog-save" class="button button--primary" type="submit">Ajouter au catalogue</button>
+            <button id="diagnostic-catalog-reset" class="button button--secondary" type="button">Effacer le formulaire</button>
+          </div>
+        </form>
+        <div class="diagnostic-catalog-list-heading">
+          <h3>Références enregistrées</h3>
+          <label for="diagnostic-catalog-filter">Afficher</label>
+          <select id="diagnostic-catalog-filter">
+            <option value="all">Tous les services</option>
+            <option value="laboratory">Nexa - Lab</option>
+            <option value="imaging">Nexa - Imaging</option>
+          </select>
+        </div>
+        <p id="diagnostic-catalog-loading" class="loading" role="status" hidden>Chargement du catalogue…</p>
+        <p id="diagnostic-catalog-empty" class="empty-state" hidden>Aucune référence pour ce filtre.</p>
+        <div id="diagnostic-catalog-list" class="record-list" aria-live="polite"></div>
       </section>
 
       <section id="diagnostic-settings-panel" class="panel section-panel" aria-labelledby="diagnostic-settings-title">

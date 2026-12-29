@@ -20,6 +20,8 @@ const ALLOWED_MIME_TYPES = [
 
 let adminUser = null;
 let offers = [];
+let catalogEntries = [];
+let catalogUnavailable = false;
 let busyOfferId = "";
 let reviewReasons = new Map();
 let nextCursor = null;
@@ -62,14 +64,16 @@ function requirementsArePublishable(offer) {
 
 function updateActionState(offer, card) {
   const publishable = requirementsArePublishable(offer);
+  const catalogSelect = card.querySelector("select[data-catalog-link]");
   card.querySelectorAll("button[data-offer-action]").forEach((button) => {
     const action = button.dataset.offerAction;
     const reason = card.querySelector("textarea")?.value.trim() || "";
     button.disabled = busyOfferId === offer.id ||
       ((action === "PUBLISH" || action === "UPDATE_REQUIREMENTS") && !publishable) ||
+      (action === "SET_CATALOG" && (!catalogSelect?.value || catalogUnavailable)) ||
       ((action === "REQUEST_CORRECTION" || action === "REJECT") && !reason);
   });
-  card.querySelectorAll("input,textarea").forEach((input) => { input.disabled = busyOfferId === offer.id; });
+  card.querySelectorAll("input,textarea,select").forEach((input) => { input.disabled = busyOfferId === offer.id || (input === catalogSelect && catalogUnavailable); });
 }
 
 function addCheckbox(container, labelText, checked, onChange) {
@@ -158,6 +162,41 @@ function renderRequirements(offer, card) {
   card.append(fieldset);
 }
 
+function renderCatalogLink(offer, card) {
+  const section = element("div", "diagnostic-offer-catalog-link");
+  const label = element("label", "", "Référence du catalogue maître NEXA");
+  const select = document.createElement("select");
+  select.dataset.catalogLink = "true";
+  select.setAttribute("aria-label", `Référence de catalogue pour ${offer.name || "cette offre"}`);
+  const emptyOption = document.createElement("option");
+  emptyOption.value = "";
+  emptyOption.textContent = catalogUnavailable ? "Catalogue indisponible" : "Aucune référence sélectionnée";
+  select.append(emptyOption);
+  const matches = catalogEntries.filter((entry) => entry.active === true && Array.isArray(entry.providerTypes) && entry.providerTypes.includes(offer.providerType));
+  if (offer.catalogExamId && !matches.some((entry) => entry.id === offer.catalogExamId)) {
+    const current = document.createElement("option");
+    current.value = offer.catalogExamId;
+    current.textContent = `${offer.catalogCategoryName || "Référence actuelle"} · à vérifier`;
+    current.disabled = true;
+    select.append(current);
+  }
+  for (const entry of matches) {
+    const option = document.createElement("option");
+    option.value = entry.id;
+    option.textContent = `${entry.name}${entry.category ? ` · ${entry.category}` : ""}`;
+    select.append(option);
+  }
+  select.value = matches.some((entry) => entry.id === offer.catalogExamId) ? offer.catalogExamId : "";
+  select.addEventListener("change", () => updateActionState(offer, card));
+  label.append(select);
+  section.append(label);
+  section.append(element("small", "section-note", catalogUnavailable
+    ? "Le catalogue n’a pas pu être chargé; la revue de l’offre reste accessible."
+    : "Le rattachement classe l’offre sans changer son prix ni les commandes existantes."));
+  card.append(section);
+  return select;
+}
+
 function renderOffer(offer) {
   const card = element("article", "record-card diagnostic-offer-review-card");
   card.dataset.offerId = offer.id;
@@ -196,12 +235,14 @@ function renderOffer(offer) {
   if (allowedCategories(offer.providerType).length) renderRequirements(offer, card);
   else card.append(element("p", "record-card__warning", "Le type du partenaire ne permet pas de configurer ni publier cette offre."));
 
+  const catalogSelect = renderCatalogLink(offer, card);
+
   const actions = element("div", "diagnostic-offer-review-card__actions");
   const addAction = (action, label, className) => {
     const button = element("button", `button ${className}`, label);
     button.type = "button";
     button.dataset.offerAction = action;
-    button.addEventListener("click", () => { void submitOfferReview(offer, action, reason.value.trim(), card); });
+    button.addEventListener("click", () => { void submitOfferReview(offer, action, reason.value.trim(), card, catalogSelect.value); });
     actions.append(button);
   };
   if (offer.publicationStatus === "PENDING_REVIEW") {
@@ -209,6 +250,7 @@ function renderOffer(offer) {
     addAction("REQUEST_CORRECTION", "Demander une correction", "button--secondary");
     addAction("REJECT", "Refuser", "button--danger");
   } else {
+    addAction("SET_CATALOG", "Enregistrer le rattachement au catalogue", "button--secondary");
     addAction("UPDATE_REQUIREMENTS", "Enregistrer les exigences", "button--primary");
   }
   card.append(actions, element("small", "section-note", "Une commande déjà créée conserve les exigences enregistrées lors de son paiement."));
@@ -223,10 +265,14 @@ function renderOffers() {
   moreButton.hidden = !nextCursor;
 }
 
-async function submitOfferReview(offer, action, reason, card) {
+async function submitOfferReview(offer, action, reason, card, catalogExamId = "") {
   if (!adminUser || busyOfferId) return;
   if (["REQUEST_CORRECTION", "REJECT"].includes(action) && !reason) {
     setMessage("Ajoutez un motif avant de demander une correction ou de refuser l’offre.", true);
+    return;
+  }
+  if (action === "SET_CATALOG" && !catalogExamId) {
+    setMessage("Choisissez une référence active avant d’enregistrer le rattachement.", true);
     return;
   }
   if (["PUBLISH", "UPDATE_REQUIREMENTS"].includes(action) && !requirementsArePublishable(offer)) {
@@ -242,14 +288,21 @@ async function submitOfferReview(offer, action, reason, card) {
       offerId: offer.id,
       action,
       reason,
+      ...((action === "SET_CATALOG" || (action === "PUBLISH" && catalogExamId)) ? { catalogExamId } : {}),
       ...(action === "PUBLISH" || action === "UPDATE_REQUIREMENTS" ? { resultRequirements: offer.resultRequirements } : {}),
     });
     reviewReasons.delete(offer.id);
     if (action === "PUBLISH") offer.publicationStatus = "PUBLISHED";
+    if (action === "SET_CATALOG" || (action === "PUBLISH" && catalogExamId)) {
+      const linked = catalogEntries.find((entry) => entry.id === catalogExamId);
+      offer.catalogExamId = catalogExamId;
+      offer.catalogCategoryName = linked?.category || "";
+    }
     else if (action !== "UPDATE_REQUIREMENTS") offers = offers.filter((item) => item.id !== offer.id);
     renderOffers();
     const success = action === "PUBLISH" ? "L’offre a été publiée."
       : action === "UPDATE_REQUIREMENTS" ? "Les exigences ont été mises à jour pour les nouvelles commandes."
+        : action === "SET_CATALOG" ? "Le rattachement au catalogue NEXA a été enregistré."
         : action === "REQUEST_CORRECTION" ? "La correction a été demandée au partenaire."
           : "L’offre a été refusée.";
     setMessage(success);
@@ -278,11 +331,22 @@ export async function loadDiagnosticOffersAdmin(user, { preserveMessage = false,
   panel.setAttribute("aria-busy", "true");
   if (!preserveMessage) setMessage("");
   try {
+    try {
+      const catalog = await requestNexaAdminFunction(user, "nexaAdminDiagnosticCatalog");
+      if (adminUser !== user || sequence !== loadSequence) return false;
+      catalogEntries = Array.isArray(catalog.entries) ? catalog.entries : [];
+      catalogUnavailable = catalog.truncated === true;
+    } catch {
+      catalogEntries = [];
+      catalogUnavailable = true;
+    }
+    if (adminUser !== user || sequence !== loadSequence) return false;
     const payload = await requestNexaAdminFunction(user, "nexaAdminDiagnosticOffers", "GET", undefined, cursor ? { cursor } : undefined);
     if (adminUser !== user || sequence !== loadSequence) return false;
     offers = append ? [...offers, ...(Array.isArray(payload.offers) ? payload.offers : [])] : (Array.isArray(payload.offers) ? payload.offers : []);
     nextCursor = typeof payload.nextCursor === "string" && payload.nextCursor ? payload.nextCursor : null;
     renderOffers();
+    if (catalogUnavailable) setMessage("Le catalogue maître est indisponible ou dépasse sa capacité d’affichage; les décisions de revue restent utilisables.", true);
     return true;
   } catch (error) {
     if (adminUser === user && sequence === loadSequence) {
@@ -312,6 +376,8 @@ export function clearDiagnosticOffersAdmin() {
   adminUser = null;
   loadSequence += 1;
   offers = [];
+  catalogEntries = [];
+  catalogUnavailable = false;
   nextCursor = null;
   loadingOffers = false;
   busyOfferId = "";
