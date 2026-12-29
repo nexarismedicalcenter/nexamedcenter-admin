@@ -600,6 +600,31 @@
         </div>
       </section>
 
+      <section id="clinical-records-admin-panel" class="panel section-panel" aria-labelledby="clinical-records-admin-title" aria-busy="false">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Dossiers médicaux NEXA</p>
+            <h2 id="clinical-records-admin-title">Index des dossiers</h2>
+            <p>Cette vue reprend les métadonnées administratives des dossiers. Elle ne montre pas le contenu médical, les pièces jointes ni les signatures.</p>
+          </div>
+          <span id="clinical-records-count" class="count-badge" aria-label="0 dossier chargé">0</span>
+        </div>
+        <form id="clinical-records-filter-form" class="agenda-admin-controls">
+          <label for="clinical-records-patient-uid">Filtrer par UID exact du patient</label>
+          <input id="clinical-records-patient-uid" name="patientUid" type="search" maxlength="128" autocomplete="off" spellcheck="false" aria-describedby="clinical-records-filter-help">
+          <button class="button button--secondary" type="submit">Rechercher</button>
+          <button id="clinical-records-reload" class="button button--secondary" type="button">Actualiser</button>
+        </form>
+        <p id="clinical-records-filter-help" class="section-note">Laisse le champ vide pour parcourir tous les dossiers.</p>
+        <p id="clinical-records-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="clinical-records-loading" class="loading" role="status" hidden>Chargement des dossiers…</p>
+        <p id="clinical-records-empty" class="empty-state" hidden>Aucun dossier ne correspond à cette recherche.</p>
+        <div id="clinical-records-list" class="record-list" aria-live="polite"></div>
+        <div class="appointment-admin-actions">
+          <button id="clinical-records-more" class="button button--secondary" type="button" hidden>Charger les dossiers suivants</button>
+        </div>
+      </section>
+
       <section class="panel section-panel" aria-labelledby="wallet-title">
         <div class="section-heading">
           <div>

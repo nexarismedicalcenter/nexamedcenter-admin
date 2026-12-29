@@ -23,6 +23,7 @@ import { clearAgendaAdmin, loadAgendaAdmin } from "./agenda-admin.js";
 import { clearPaymentsAdmin, loadPaymentsAdmin } from "./payments-admin.js";
 import { clearNotificationSummaryAdmin, loadNotificationSummaryAdmin } from "./notifications-admin.js";
 import { clearAuditAdmin, loadAuditAdmin } from "./audit-admin.js";
+import { clearClinicalRecordsAdmin, loadClinicalRecordsAdmin } from "./clinical-records-admin.js";
 import { clearOverviewAdmin, loadOverviewAdmin } from "./overview-admin.js";
 import { clearAccountsAdmin, loadAccountsAdmin } from "./accounts-admin.js";
 import { clearLabSupportAdmin, loadLabSupportAdmin } from "./lab-support-admin.js";
@@ -887,6 +888,7 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     accountLabel.textContent = currentUser.email || (access.scope === "PHARMACY" ? "Administrateur pharmacie" : "Administrateur autorisé");
     if (!wasDashboardVisible) dashboardHeading.focus({ preventScroll: true });
     if (access.scope === "PHARMACY") {
+      clearClinicalRecordsAdmin();
       setDashboardMessage("Accès limité aux opérations pharmacie NEXARIS.");
       void loadPharmacyAdmin(currentUser);
       void loadPharmacyOrdersAdmin(currentUser, { allowPartialRefunds: false });
@@ -915,6 +917,7 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     void loadPaymentsAdmin(currentUser, { reset: true });
     void loadNotificationSummaryAdmin(currentUser);
     void loadAuditAdmin(currentUser, { reset: true });
+    void loadClinicalRecordsAdmin(currentUser);
     void loadOverviewAdmin(currentUser);
     void loadAccountsAdmin(currentUser, { reset: true });
     void loadNursingAdmin(currentUser);
@@ -1056,6 +1059,7 @@ firebaseAuthActions.onAuthStateChanged(auth, (user) => {
     clearPaymentsAdmin();
     clearNotificationSummaryAdmin();
     clearAuditAdmin();
+    clearClinicalRecordsAdmin();
     clearOverviewAdmin();
     clearAccountsAdmin();
     clearLabSupportAdmin();
