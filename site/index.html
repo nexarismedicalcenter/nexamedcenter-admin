@@ -617,6 +617,52 @@
           </form>
         </section>
 
+        <section id="pharmacy-promotions-panel" class="panel section-panel" aria-labelledby="pharmacy-promotions-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Nexa - Pharma · Tarification</p>
+              <h2 id="pharmacy-promotions-title">Promotions des produits publiés</h2>
+              <p>Sélectionnez les produits publiés puis définissez une remise fixe en HTG ou un pourcentage. Les dates sont inclusives selon le calendrier d’Haïti; le prix final est recalculé par NEXA avant paiement.</p>
+            </div>
+            <span id="pharmacy-promotions-selected-count" class="count-badge" aria-label="Produits sélectionnés">0</span>
+          </div>
+          <p id="pharmacy-promotions-message" class="message" role="status" aria-live="polite" hidden></p>
+          <p id="pharmacy-promotions-loading" class="loading" role="status" hidden>Chargement des produits publiés…</p>
+          <p id="pharmacy-promotions-empty" class="empty-state" hidden>Aucun produit publié à afficher.</p>
+          <div id="pharmacy-promotions-list" class="record-list" aria-live="polite"></div>
+          <div class="pharmacy-promotions-list-actions">
+            <button id="pharmacy-promotions-more" class="button button--secondary" type="button" hidden>Charger les produits suivants</button>
+          </div>
+          <form id="pharmacy-promotions-form" class="pharmacy-promotions-form">
+            <label>Type de remise
+              <select name="type" required>
+                <option value="PERCENT">Pourcentage</option>
+                <option value="FIXED">Prix fixe en HTG</option>
+              </select>
+            </label>
+            <label>Valeur
+              <input name="amount" type="number" min="0.01" max="99.99" step="0.01" required>
+              <small>Pour un prix fixe, saisissez un montant entier en HTG inférieur au prix de chaque produit sélectionné.</small>
+            </label>
+            <label>Code promotionnel (facultatif)
+              <input name="code" maxlength="32" autocomplete="off" spellcheck="false" placeholder="Ex. NEXA10">
+            </label>
+            <label>Début inclusif<input name="startDate" type="date" required></label>
+            <label>Fin inclusive<input name="endDate" type="date" required></label>
+            <label>Nombre maximal d’unités remisées par commande (facultatif)
+              <input name="quantityLimit" type="number" min="1" max="1000" step="1" inputmode="numeric">
+            </label>
+            <label class="pharmacy-promotions-form__wide">Exclusions (facultatif)
+              <textarea name="exclusions" rows="3" maxlength="1600" placeholder="Une référence, classe ou catégorie par ligne"></textarea>
+              <small>Jusqu’à 20 termes; un produit contenant un terme ne recevra pas cette remise.</small>
+            </label>
+            <div class="pharmacy-promotions-form__actions">
+              <button id="pharmacy-promotions-save" class="button button--primary" type="submit">Enregistrer la promotion</button>
+              <button id="pharmacy-promotions-clear" class="button button--secondary" type="button">Retirer la promotion des produits sélectionnés</button>
+            </div>
+          </form>
+        </section>
+
       <section id="pharmacy-orders-admin-panel" class="panel section-panel" aria-labelledby="pharmacy-orders-title">
         <div class="section-heading">
           <div>

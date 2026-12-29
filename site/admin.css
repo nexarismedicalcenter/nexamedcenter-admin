@@ -287,6 +287,19 @@ button { cursor: pointer; }
 .pharmacy-reference-form :is(input,textarea):focus-visible { outline:3px solid #62b89e; outline-offset:2px; }
 .pharmacy-reference-form__actions { grid-column:1/-1; display:flex; justify-content:flex-end; }
 @media (max-width:700px) { .pharmacy-reference-form { grid-template-columns:1fr; } .pharmacy-reference-form__actions { grid-column:auto; } }
+.pharmacy-promotions-list-actions { display:flex; justify-content:center; margin-top:.85rem; }
+.pharmacy-promotion-card { gap:.55rem; }
+.pharmacy-promotion-card .record-card__head { align-items:center; }
+.pharmacy-promotion-card__select { display:flex; align-items:center; gap:.5rem; flex:none; color:var(--brand-strong); font-size:.78rem; font-weight:750; }
+.pharmacy-promotion-card__select input { width:19px; height:19px; margin:0; accent-color:var(--brand-strong); }
+.pharmacy-promotions-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin-top:1rem; padding:1rem; border:1px solid #dbe8e2; border-radius:.85rem; background:#f8fbf9; }
+.pharmacy-promotions-form > label { display:grid; align-content:start; gap:.35rem; min-width:0; color:#365c52; font-size:.8rem; font-weight:750; }
+.pharmacy-promotions-form :is(input,select,textarea) { box-sizing:border-box; width:100%; min-height:42px; padding:.6rem .7rem; border:1px solid #cbdcd5; border-radius:8px; color:var(--ink); background:#fff; font:inherit; font-weight:400; }
+.pharmacy-promotions-form textarea { min-height:80px; resize:vertical; }
+.pharmacy-promotions-form :is(input,select,textarea):focus-visible,.pharmacy-promotion-card__select input:focus-visible { outline:3px solid #62b89e; outline-offset:2px; }
+.pharmacy-promotions-form small { color:var(--muted); font-size:.72rem; font-weight:400; line-height:1.45; }
+.pharmacy-promotions-form__wide,.pharmacy-promotions-form__actions { grid-column:1/-1; }
+.pharmacy-promotions-form__actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.6rem; }
 .pharmacy-incident-form__description,.pharmacy-incident-form__note { grid-column: 1 / -1; }
 .pharmacy-incident-form .button { justify-self: start; }
 .pharmacy-incident-card { display: grid; gap: .55rem; }
@@ -385,6 +398,10 @@ button { cursor: pointer; }
   .diagnostic-offer-requirement-options,.diagnostic-offer-file-limits { grid-template-columns: 1fr; }
   .diagnostic-offer-heading-actions { width: 100%; justify-content: flex-start; }
   .payment-admin-actions { width: 100%; justify-content: flex-start; }
+  .pharmacy-promotions-form { grid-template-columns:1fr; }
+  .pharmacy-promotions-form__wide,.pharmacy-promotions-form__actions { grid-column:auto; }
+  .pharmacy-promotions-form__actions { display:grid; }
+  .pharmacy-promotions-form__actions .button { width:100%; }
   .diagnostic-offer-heading-actions .button { width: 100%; }
   .diagnostic-offer-review-card__actions { display: grid; }
   .diagnostic-offer-review-card__actions .button { width: 100%; }
