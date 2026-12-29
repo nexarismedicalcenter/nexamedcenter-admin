@@ -368,7 +368,19 @@
             <label><input id="diagnostic-laboratory-enabled" name="laboratoryEnabled" type="checkbox" checked disabled> Nexa - Lab</label>
             <label><input id="diagnostic-imaging-enabled" name="imagingEnabled" type="checkbox" checked disabled> Nexa - Imaging</label>
           </fieldset>
-          <button id="diagnostic-service-settings-save" class="button button--primary" type="submit" disabled>Enregistrer la disponibilité</button>
+          <fieldset class="diagnostic-service-settings-form__rules">
+            <legend>Conditions de commande</legend>
+            <label><input id="diagnostic-laboratory-requires-prescription" name="laboratoryRequiresPrescription" type="checkbox" disabled> Ordonnance obligatoire pour les offres Nexa - Lab</label>
+            <label><input id="diagnostic-imaging-requires-prescription" name="imagingRequiresPrescription" type="checkbox" disabled> Ordonnance obligatoire pour les offres Nexa - Imaging</label>
+          </fieldset>
+          <div class="diagnostic-service-settings-form__instructions">
+            <label for="diagnostic-laboratory-patient-instructions">Consignes générales affichées aux patients — Nexa - Lab</label>
+            <textarea id="diagnostic-laboratory-patient-instructions" name="laboratoryPatientInstructions" maxlength="2000" rows="3" disabled></textarea>
+            <label for="diagnostic-imaging-patient-instructions">Consignes générales affichées aux patients — Nexa - Imaging</label>
+            <textarea id="diagnostic-imaging-patient-instructions" name="imagingPatientInstructions" maxlength="2000" rows="3" disabled></textarea>
+            <p class="section-note">Une exigence d’ordonnance s’applique à toutes les offres du pôle et est revérifiée avant la création de chaque commande.</p>
+          </div>
+          <button id="diagnostic-service-settings-save" class="button button--primary" type="submit" disabled>Enregistrer les réglages</button>
         </form>
       </section>
 
