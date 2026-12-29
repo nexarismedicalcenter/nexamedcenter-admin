@@ -258,6 +258,26 @@
         <button id="diagnostic-offer-more" class="button button--secondary" type="button" hidden>Charger la suite des offres</button>
       </section>
 
+      <section id="diagnostic-settings-panel" class="panel section-panel" aria-labelledby="diagnostic-settings-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
+            <h2 id="diagnostic-settings-title">Disponibilité des services</h2>
+            <p>Choisissez si chaque pôle accepte de nouvelles commandes. La fermeture masque ses offres et bloque les nouveaux paiements; les commandes déjà créées restent consultables.</p>
+          </div>
+        </div>
+        <p id="diagnostic-service-settings-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="diagnostic-service-settings-loading" class="loading" role="status">Chargement des réglages de disponibilité…</p>
+        <form id="diagnostic-service-settings-form" class="diagnostic-service-settings-form">
+          <fieldset>
+            <legend>Accepter de nouvelles commandes</legend>
+            <label><input id="diagnostic-laboratory-enabled" name="laboratoryEnabled" type="checkbox" checked disabled> Nexa - Lab</label>
+            <label><input id="diagnostic-imaging-enabled" name="imagingEnabled" type="checkbox" checked disabled> Nexa - Imaging</label>
+          </fieldset>
+          <button id="diagnostic-service-settings-save" class="button button--primary" type="submit" disabled>Enregistrer la disponibilité</button>
+        </form>
+      </section>
+
       <section class="panel section-panel" aria-labelledby="report-review-policy-title">
         <div class="section-heading">
           <div>
