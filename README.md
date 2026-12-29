@@ -41,6 +41,10 @@ Console indépendante en HTML, CSS et JavaScript, publiée séparément du site 
 
 La catégorie « Laboratoires et centres d’imagerie » du répertoire isole ces comptes et pagine leur liste. Leurs cartes incluent un rapport opérationnel agrégé et un formulaire pour corriger les champs publics de l’établissement. La correction exige un motif codé et passe par `nexaAdminDiagnosticCenters`; la fonction ne modifie ni l’état de vérification ni la visibilité du partenaire, les commandes ou les paiements. Le journal contient les champs modifiés et le motif, sans copier les nouvelles valeurs.
 
+Le panneau des rendez-vous comprend une synthèse agrégée sur une période inclusive de 1 à 31 jours selon le calendrier d’Haïti : volumes par statut et montants bruts des services payés et des frais NEXARIS. Il ne renvoie aucune identité patient, contenu clinique, commission ou somme de versement.
+
+Le panneau des rendez-vous comprend une synthèse agrégée sur une période inclusive de 1 à 31 jours selon le calendrier d’Haïti : volumes par statut et montants bruts des services payés et des frais NEXARIS. Il ne renvoie aucune identité patient, contenu clinique, commission ou somme de versement.
+
 Cette première tranche admin n’est pas le dashboard métier complet. Les autres fonctions administratives de l’application historique doivent être migrées avant de déclarer le déplacement du dashboard terminé. Les écrans ne deviennent utilisables qu’après publication autorisée, configuration Firebase et déploiement ciblé des fonctions correspondantes.
 
 - Vue paginée en lecture seule des commandes Nexa - Lab et Nexa - Imaging via `nexaAdminDiagnosticOrders` : affiche référence, partenaire, états du service/paiement/règlement, mode, nombre de services, prix, frais et total. La réponse exclut l’UID/NMC patient et les noms ou détails d’examens; chaque page est auditée côté serveur.

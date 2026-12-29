@@ -156,6 +156,10 @@ button { cursor: pointer; }
 .admin-result-file span,.admin-result-open { color: var(--muted); font-size: .82rem; }
 .admin-result-open { color: var(--brand-strong); font-weight: 800; }
 .appointment-admin-card h3 { overflow-wrap: anywhere; }
+.appointment-summary { margin: 1.1rem 0 1.4rem; padding: 1rem; border: 1px solid #e0eae5; border-radius: 13px; background: #f7faf8; }
+.appointment-summary > h3 { margin: 0 0 .4rem; color: var(--brand); font-size: 1.05rem; }
+.appointment-summary .agenda-filters { margin: .8rem 0 .35rem; }
+.appointment-summary .overview-grid { margin-top: .8rem; }
 .appointment-admin-actions { display: flex; justify-content: center; margin-top: .9rem; }
 .appointment-admin-actions .button { min-width: min(100%, 18rem); }
 .agenda-admin-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .7rem; margin: .9rem 0 .45rem; }

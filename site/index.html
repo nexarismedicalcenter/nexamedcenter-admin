@@ -439,6 +439,19 @@
           </div>
           <span id="appointment-admin-count" class="count-badge">—</span>
         </div>
+        <div class="appointment-summary">
+          <h3>Synthèse des consultations</h3>
+          <p class="section-note">Totaux agrégés sans identité patient ni contenu clinique. Les montants sont bruts avant remboursements; aucun calcul de commission ou de versement n’est effectué.</p>
+          <form id="consultation-summary-form" class="agenda-filters">
+            <label for="consultation-summary-from">Du <input id="consultation-summary-from" name="from" type="date" required></label>
+            <label for="consultation-summary-to">Au <input id="consultation-summary-to" name="to" type="date" required></label>
+            <button class="button button--secondary" type="submit">Actualiser la synthèse</button>
+          </form>
+          <p class="section-note">Période inclusive maximale : 31 jours selon le calendrier d’Haïti.</p>
+          <p id="consultation-summary-message" class="message" role="status" aria-live="polite" hidden></p>
+          <p id="consultation-summary-loading" class="loading" role="status" hidden>Calcul de la synthèse…</p>
+          <div id="consultation-summary-grid" class="overview-grid" aria-live="polite"></div>
+        </div>
         <p id="appointment-admin-message" class="message" role="status" aria-live="polite" hidden></p>
         <p id="appointment-admin-loading" class="loading" role="status" hidden>Chargement des rendez-vous…</p>
         <p id="appointment-admin-empty" class="empty-state" hidden>Aucun rendez-vous à afficher.</p>

@@ -6,9 +6,16 @@ const empty = document.querySelector("#appointment-admin-empty");
 const message = document.querySelector("#appointment-admin-message");
 const count = document.querySelector("#appointment-admin-count");
 const moreButton = document.querySelector("#appointment-admin-more");
+const summaryForm = document.querySelector("#consultation-summary-form");
+const summaryFrom = document.querySelector("#consultation-summary-from");
+const summaryTo = document.querySelector("#consultation-summary-to");
+const summaryMessage = document.querySelector("#consultation-summary-message");
+const summaryLoading = document.querySelector("#consultation-summary-loading");
+const summaryGrid = document.querySelector("#consultation-summary-grid");
 let activeUser = null;
 let nextCursor = null;
 let loadSequence = 0;
+let summarySequence = 0;
 let isLoading = false;
 
 const bookingLabels = {
@@ -37,6 +44,82 @@ function formatMoney(value, currency = "HTG") {
 
 function readable(value) {
   return String(value || "—").replaceAll("_", " ").toLocaleLowerCase("fr-HT");
+}
+
+function haitiDateValue(date = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Port-au-Prince",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date).map((part) => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function shiftDateValue(value, days) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
+function initializeSummaryPeriod() {
+  if (!summaryFrom || !summaryTo) return;
+  const today = haitiDateValue();
+  if (!summaryTo.value) summaryTo.value = today;
+  if (!summaryFrom.value) summaryFrom.value = shiftDateValue(today, -30);
+}
+
+function showSummaryMessage(text, isError = false) {
+  summaryMessage.textContent = text || "";
+  summaryMessage.hidden = !text;
+  summaryMessage.classList.toggle("message--error", isError);
+}
+
+function renderConsultationSummary(summary) {
+  const metrics = [
+    ["Consultations", summary.total],
+    ["Confirmées / actives", summary.confirmed],
+    ["Terminées", summary.completed],
+    ["Absences", summary.noShow],
+    ["Annulées / refusées", summary.cancelled],
+    ["Paiements réussis", summary.paid],
+    ["Prix des services payés", formatMoney(summary.serviceRevenue, summary.currency)],
+    ["Frais de transaction", formatMoney(summary.transactionFees, summary.currency)],
+    ["Total payé", formatMoney(summary.paidTotal, summary.currency)],
+  ];
+  summaryGrid.replaceChildren(...metrics.map(([label, value]) => {
+    const item = document.createElement("article");
+    item.className = "overview-card";
+    item.append(textElement("span", "", label), textElement("strong", "", typeof value === "number" ? new Intl.NumberFormat("fr-HT").format(value) : value));
+    return item;
+  }));
+}
+
+async function loadConsultationSummary(user) {
+  if (!user) return;
+  initializeSummaryPeriod();
+  const sequence = ++summarySequence;
+  const from = summaryFrom.value;
+  const to = summaryTo.value;
+  showSummaryMessage("");
+  summaryGrid.replaceChildren();
+  summaryLoading.hidden = false;
+  try {
+    const payload = await requestNexaAdminFunction(
+      user,
+      "nexaAdminConsultationSummary",
+      "GET",
+      undefined,
+      { from, to },
+    );
+    if (sequence !== summarySequence || activeUser !== user) return;
+    renderConsultationSummary(payload.summary || {});
+  } catch (error) {
+    if (sequence === summarySequence && activeUser === user) {
+      showSummaryMessage(error instanceof NexaAdminError ? error.message : "La synthèse des consultations n’est pas disponible.", true);
+    }
+  } finally {
+    if (sequence === summarySequence && activeUser === user) summaryLoading.hidden = true;
+  }
 }
 
 function renderAppointment(appointment) {
@@ -97,6 +180,7 @@ export async function loadAppointmentsAdmin(user, { reset = false } = {}) {
     activeUser = user;
     nextCursor = null;
     loadSequence += 1;
+    void loadConsultationSummary(user);
     list.replaceChildren();
     count.textContent = "0";
     empty.hidden = true;
@@ -143,6 +227,7 @@ export async function loadAppointmentsAdmin(user, { reset = false } = {}) {
 
 export function clearAppointmentsAdmin() {
   loadSequence += 1;
+  summarySequence += 1;
   activeUser = null;
   nextCursor = null;
   isLoading = false;
@@ -153,8 +238,16 @@ export function clearAppointmentsAdmin() {
   moreButton.hidden = true;
   moreButton.disabled = false;
   setMessage("");
+  summaryLoading.hidden = true;
+  summaryGrid.replaceChildren();
+  showSummaryMessage("");
 }
 
 moreButton.addEventListener("click", () => {
   if (activeUser) void loadAppointmentsAdmin(activeUser);
+});
+
+summaryForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (activeUser) void loadConsultationSummary(activeUser);
 });
