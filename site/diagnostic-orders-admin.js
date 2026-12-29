@@ -4,6 +4,10 @@ const root = document.querySelector("#diagnostic-orders-admin-panel");
 const list = document.querySelector("#diagnostic-orders-list");
 const message = document.querySelector("#diagnostic-orders-message");
 const filter = document.querySelector("#diagnostic-orders-type");
+const fromInput = document.querySelector("#diagnostic-orders-from");
+const toInput = document.querySelector("#diagnostic-orders-to");
+const applyPeriodButton = document.querySelector("#diagnostic-orders-apply-period");
+const clearPeriodButton = document.querySelector("#diagnostic-orders-clear-period");
 const reloadButton = document.querySelector("#diagnostic-orders-reload");
 const moreButton = document.querySelector("#diagnostic-orders-more");
 
@@ -13,6 +17,8 @@ let hasMore = false;
 let loading = false;
 let loadedCount = 0;
 let generation = 0;
+let activeType = "all";
+let activePeriod = { from: "", to: "" };
 
 function element(tag, className, value) {
   const node = document.createElement(tag);
@@ -34,6 +40,13 @@ function formatDate(value) {
       dateStyle: "medium", timeStyle: "short", timeZone: "America/Port-au-Prince",
     }).format(date)
     : "Date non disponible";
+}
+
+function formatCalendarDate(value) {
+  const date = new Date(`${value}T12:00:00Z`);
+  return Number.isFinite(date.getTime())
+    ? new Intl.DateTimeFormat("fr-HT", { dateStyle: "medium", timeZone: "America/Port-au-Prince" }).format(date)
+    : value;
 }
 
 function formatMoney(value) {
@@ -80,6 +93,8 @@ function renderOrder(order) {
 async function loadPage(reset) {
   if (!adminUser || loading) return;
   if (reset) {
+    activeType = filter.value;
+    activePeriod = { from: fromInput?.value || "", to: toInput?.value || "" };
     generation += 1;
     cursor = "";
     hasMore = false;
@@ -90,15 +105,24 @@ async function loadPage(reset) {
   const requestGeneration = generation;
   const user = adminUser;
   const requestCursor = reset ? "" : cursor;
+  const requestType = activeType;
+  const requestPeriod = { ...activePeriod };
   loading = true;
   root.setAttribute("aria-busy", "true");
   filter.disabled = true;
+  if (fromInput) fromInput.disabled = true;
+  if (toInput) toInput.disabled = true;
+  if (applyPeriodButton) applyPeriodButton.disabled = true;
+  if (clearPeriodButton) clearPeriodButton.disabled = true;
   reloadButton.disabled = true;
   moreButton.disabled = true;
   try {
+    const { from, to } = requestPeriod;
+    if (Boolean(from) !== Boolean(to)) throw new Error("Choisissez les deux dates, ou effacez-les pour afficher toutes les dates.");
     const payload = await requestNexaAdminFunction(user, "nexaAdminDiagnosticOrders", "POST", {
       action: "LIST",
-      type: filter.value,
+      type: requestType,
+      ...(from && to ? { from, to } : {}),
       ...(requestCursor ? { cursor: requestCursor } : {}),
     });
     if (adminUser !== user || requestGeneration !== generation) return;
@@ -110,9 +134,10 @@ async function loadPage(reset) {
     cursor = typeof payload.nextCursor === "string" ? payload.nextCursor : "";
     hasMore = payload.hasMore === true && Boolean(cursor);
     moreButton.hidden = !hasMore;
+    const periodLabel = from && to ? ` pour la période du ${formatCalendarDate(from)} au ${formatCalendarDate(to)}` : "";
     setMessage(orders.length
-      ? loadedCount + " commande(s) affichée(s)."
-      : (loadedCount ? loadedCount + " commande(s) affichée(s)." : "Aucune commande pour ce filtre."));
+      ? loadedCount + " commande(s) affichée(s)" + periodLabel + "."
+      : (loadedCount ? loadedCount + " commande(s) affichée(s)" + periodLabel + "." : "Aucune commande pour ce filtre" + periodLabel + "."));
   } catch (error) {
     if (adminUser === user && requestGeneration === generation) {
       setMessage(error instanceof Error ? error.message : "Les commandes ne peuvent pas être chargées.", true);
@@ -122,6 +147,10 @@ async function loadPage(reset) {
       loading = false;
       root.removeAttribute("aria-busy");
       filter.disabled = false;
+      if (fromInput) fromInput.disabled = false;
+      if (toInput) toInput.disabled = false;
+      if (applyPeriodButton) applyPeriodButton.disabled = false;
+      if (clearPeriodButton) clearPeriodButton.disabled = false;
       reloadButton.disabled = false;
       moreButton.disabled = !hasMore;
     }
@@ -152,9 +181,15 @@ export function clearDiagnosticOrdersAdmin() {
   hasMore = false;
   loadedCount = 0;
   loading = false;
+  activeType = "all";
+  activePeriod = { from: "", to: "" };
   if (list) list.replaceChildren();
   if (message) { message.textContent = ""; message.hidden = true; }
   if (filter) { filter.value = "all"; filter.disabled = false; }
+  if (fromInput) { fromInput.value = ""; fromInput.disabled = false; }
+  if (toInput) { toInput.value = ""; toInput.disabled = false; }
+  if (applyPeriodButton) applyPeriodButton.disabled = false;
+  if (clearPeriodButton) clearPeriodButton.disabled = false;
   if (reloadButton) reloadButton.disabled = false;
   if (moreButton) { moreButton.hidden = true; moreButton.disabled = true; }
   if (root) root.removeAttribute("aria-busy");
@@ -163,3 +198,9 @@ export function clearDiagnosticOrdersAdmin() {
 filter?.addEventListener("change", () => { void loadPage(true); });
 reloadButton?.addEventListener("click", () => { void loadPage(true); });
 moreButton?.addEventListener("click", () => { if (hasMore) void loadPage(false); });
+applyPeriodButton?.addEventListener("click", () => { void loadPage(true); });
+clearPeriodButton?.addEventListener("click", () => {
+  if (fromInput) fromInput.value = "";
+  if (toInput) toInput.value = "";
+  void loadPage(true);
+});

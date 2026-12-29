@@ -172,7 +172,14 @@
             <option value="laboratory">Nexa - Lab</option>
             <option value="imaging">Nexa - Imaging</option>
           </select>
+          <label for="diagnostic-orders-from">Du</label>
+          <input id="diagnostic-orders-from" type="date">
+          <label for="diagnostic-orders-to">Au</label>
+          <input id="diagnostic-orders-to" type="date">
+          <button id="diagnostic-orders-apply-period" class="button button--secondary" type="button">Filtrer la période</button>
+          <button id="diagnostic-orders-clear-period" class="button" type="button">Toutes les dates</button>
         </div>
+        <p class="section-note">Les dates sont inclusives selon le calendrier d’Haïti; maximum 31 jours. Sans dates, toutes les commandes sont paginées.</p>
         <p id="diagnostic-orders-message" class="message" role="status" aria-live="polite" hidden></p>
         <div id="diagnostic-orders-list" class="record-list" aria-live="polite"></div>
         <button id="diagnostic-orders-more" class="button button--secondary" type="button" hidden>Charger les commandes suivantes</button>
