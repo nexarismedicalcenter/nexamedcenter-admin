@@ -219,6 +219,47 @@ function renderOrder(order) {
     String(Number(order.itemCount) || 0) + " service(s) · Prix : " + formatMoney(order.amount) +
     " · Frais : " + formatMoney(order.transactionFee) +
     " · Total : " + formatMoney(order.totalAmount)));
+  const timelineButton = element("button", "button button--secondary diagnostic-order-timeline__toggle", "Afficher le suivi des statuts");
+  timelineButton.type = "button";
+  timelineButton.setAttribute("aria-expanded", "false");
+  const timeline = element("div", "diagnostic-order-timeline");
+  timeline.hidden = true;
+  timelineButton.addEventListener("click", async () => {
+    if (timelineButton.disabled) return;
+    if (timeline.dataset.loaded === "true") {
+      timeline.hidden = !timeline.hidden;
+      timelineButton.setAttribute("aria-expanded", String(!timeline.hidden));
+      timelineButton.textContent = timeline.hidden ? "Afficher le suivi des statuts" : "Masquer le suivi des statuts";
+      return;
+    }
+    if (!adminUser) return;
+    const user = adminUser;
+    const requestGeneration = generation;
+    timelineButton.disabled = true;
+    timeline.hidden = false;
+    timeline.replaceChildren(element("p", "loading", "Chargement du suivi…"));
+    try {
+      const payload = await requestNexaAdminFunction(user, "nexaAdminDiagnosticOrders", "POST", { action: "STATUS_TIMELINE", orderId: order.id });
+      if (adminUser !== user || requestGeneration !== generation) return;
+      const events = Array.isArray(payload.timeline) ? payload.timeline : [];
+      const entries = element("ol", "diagnostic-order-timeline__list");
+      for (const event of events) {
+        const transition = event.toStatus
+          ? `${event.fromStatus ? readableStatus(event.fromStatus) + " → " : ""}${readableStatus(event.toStatus)}`
+          : readableStatus(event.action);
+        entries.append(element("li", "", `${formatDate(event.createdAt)} · ${transition}`));
+      }
+      timeline.dataset.loaded = "true";
+      timeline.replaceChildren(...(events.length ? [entries] : [element("p", "record-card__meta", "Aucun changement de statut enregistré.")]));
+      timelineButton.setAttribute("aria-expanded", "true");
+      timelineButton.textContent = "Masquer le suivi des statuts";
+    } catch (error) {
+      if (adminUser === user && requestGeneration === generation) timeline.replaceChildren(element("p", "message message--error", error instanceof Error ? error.message : "Le suivi n’est pas accessible."));
+    } finally {
+      if (adminUser === user && requestGeneration === generation) timelineButton.disabled = false;
+    }
+  });
+  card.append(timelineButton, timeline);
   attachPartialRefundControls(card, order);
   return card;
 }
