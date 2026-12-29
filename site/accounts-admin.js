@@ -243,7 +243,75 @@ function renderDiagnosticProfileEditor(account) {
     }
   });
 
-  section.append(toggle, form);
+  const listingPanel = document.createElement("div");
+  listingPanel.className = "diagnostic-center-listing";
+  listingPanel.setAttribute("aria-label", "Publication dans le répertoire public");
+  const listingDescription = textElement(
+    "p",
+    "section-note",
+    "Retirer un centre bloque les nouvelles commandes publiques. Un partenaire toujours vérifié garde l’accès aux commandes déjà affectées et peut transmettre leurs résultats.",
+  );
+  const listingActions = document.createElement("div");
+  listingActions.className = "diagnostic-center-editor__actions";
+  const listingReason = document.createElement("select");
+  listingReason.setAttribute("aria-label", "Motif de modification du répertoire");
+  for (const [value, label] of [
+    ["", "Choisir un motif"],
+    ["PARTNER_REQUEST", "Demande du partenaire"],
+    ["ADMIN_QUALITY_REVIEW", "Révision de qualité NEXA"],
+  ]) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    listingReason.append(option);
+  }
+  const listingButton = textElement(
+    "button",
+    account.publiclyListed ? "button button--secondary" : "button button--primary",
+    account.publiclyListed ? "Retirer du répertoire" : "Publier dans le répertoire",
+  );
+  listingButton.type = "button";
+  listingButton.disabled = account.status !== "verified";
+  const listingStatus = textElement("p", "message", account.status === "verified" ? "" : "Le compte doit rester vérifié pour être publié dans le répertoire.");
+  listingStatus.setAttribute("role", "status");
+  listingStatus.setAttribute("aria-live", "polite");
+  listingStatus.hidden = account.status === "verified";
+  listingButton.addEventListener("click", async () => {
+    const user = activeUser;
+    if (!user || listingButton.disabled) return;
+    if (!listingReason.value) {
+      listingStatus.textContent = "Choisissez le motif avant de continuer.";
+      listingStatus.classList.add("message--error");
+      listingStatus.hidden = false;
+      listingReason.focus();
+      return;
+    }
+    listingButton.disabled = true;
+    listingReason.disabled = true;
+    listingStatus.classList.remove("message--error");
+    listingStatus.textContent = account.publiclyListed ? "Retrait du répertoire…" : "Publication dans le répertoire…";
+    listingStatus.hidden = false;
+    try {
+      const result = await requestNexaAdminFunction(user, "nexaAdminDiagnosticCenters", "POST", {
+        action: "SET_PUBLIC_LISTING",
+        providerUid: account.uid,
+        publiclyListed: !account.publiclyListed,
+        reason: listingReason.value,
+      });
+      if (activeUser !== user || !listingPanel.isConnected) return;
+      listingStatus.textContent = result.publiclyListed ? "Centre publié. Actualisation du répertoire…" : "Centre retiré. Les commandes déjà affectées restent accessibles au partenaire vérifié. Actualisation…";
+      await loadAccountsAdmin(user, { reset: true });
+    } catch (error) {
+      if (activeUser !== user || !listingPanel.isConnected) return;
+      listingStatus.textContent = error instanceof NexaAdminError ? error.message : "Le statut du répertoire n’a pas pu être modifié.";
+      listingStatus.classList.add("message--error");
+      listingButton.disabled = false;
+      listingReason.disabled = false;
+    }
+  });
+  listingActions.append(listingReason, listingButton);
+  listingPanel.append(listingDescription, listingActions, listingStatus);
+  section.append(toggle, form, listingPanel);
   return section;
 }
 

@@ -73,6 +73,10 @@ button { cursor: pointer; }
 .diagnostic-center-editor__field textarea { min-height: 76px; resize: vertical; }
 .diagnostic-center-editor__field :is(input,textarea,select):focus-visible,.diagnostic-center-editor button:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
 .diagnostic-center-editor__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.diagnostic-center-listing { display: grid; gap: .7rem; padding: .8rem; border: 1px solid #d7e5df; border-radius: 10px; background: #f7fbf9; }
+.diagnostic-center-listing .section-note { margin: 0; }
+.diagnostic-center-listing select { min-height: 42px; padding: .6rem .7rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; }
+.diagnostic-center-listing select:focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
 .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.2rem; margin-bottom: 1.1rem; }
 .section-heading p:not(.eyebrow) { max-width: 64rem; margin: .55rem 0 0; color: var(--muted); font-size: .86rem; line-height: 1.6; }
 .count-badge { min-width: 2.4rem; min-height: 2.4rem; display: grid; place-items: center; border: 1px solid #cfe3da; border-radius: 50%; color: var(--brand-strong); background: #f0f8f4; font-size: .85rem; font-weight: 850; }
