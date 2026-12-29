@@ -821,11 +821,9 @@ const PHARMACY_ADMIN_PANEL_LABELS = new Set([
   "pharmacy-references-title",
   "pharmacy-promotions-title",
   "pharmacy-orders-title",
-  "pharmacy-report-title",
   "pharmacy-inventory-title",
   "pharmacy-movements-title",
   "pharmacy-quarantined-returns-title",
-  "pharmacy-incidents-title",
 ]);
 
 function applyDashboardScope(scope) {
@@ -891,9 +889,7 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     if (access.scope === "PHARMACY") {
       setDashboardMessage("Accès limité aux opérations pharmacie NEXARIS.");
       void loadPharmacyAdmin(currentUser);
-      void loadPharmacyOrdersAdmin(currentUser);
-      void loadPharmacyReportAdmin(currentUser);
-      void loadPharmacyIncidentsAdmin(currentUser);
+      void loadPharmacyOrdersAdmin(currentUser, { allowPartialRefunds: false });
       void loadPharmacyReferencesAdmin(currentUser);
       void loadPharmacyPromotionsAdmin(currentUser);
       void loadPharmacyDeliveryZonesAdmin(currentUser);
@@ -933,7 +929,7 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     void loadDiagnosticSettingsAdmin(currentUser);
     void loadDiagnosticContractsAdmin(currentUser);
     void loadPharmacyAdmin(currentUser);
-    void loadPharmacyOrdersAdmin(currentUser);
+    void loadPharmacyOrdersAdmin(currentUser, { allowPartialRefunds: true });
     void loadPharmacyReportAdmin(currentUser);
     void loadPharmacyIncidentsAdmin(currentUser);
     void loadPharmacyReferencesAdmin(currentUser);

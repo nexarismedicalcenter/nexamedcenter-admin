@@ -19,6 +19,7 @@ let hasMore = false;
 let loadingPage = false;
 let loadedCount = 0;
 let generation = 0;
+let allowPartialRefunds = false;
 let activePeriod = { from: "", to: "" };
 const detailCache = new Map();
 
@@ -265,7 +266,7 @@ function renderPrescriptionAudit(audit) {
 function renderDetail(detail) {
   const fragment = document.createDocumentFragment();
   const order = detail.order || {};
-  fragment.append(element("p", "record-card__meta", `Statut : ${readable(order.status)} · Paiement : ${readable(order.paymentStatus)} · Règlement : ${readable(order.settlementStatus)} · Mode : ${paymentMethod(order.paymentMethod)}${refundStatus(order)}`));
+  fragment.append(element("p", "record-card__meta", `Statut : ${readable(order.status)} · Paiement : ${readable(order.paymentStatus)} · Règlement : ${readable(order.settlementStatus)} · Mode : ${paymentMethod(order.paymentMethod)}${allowPartialRefunds ? refundStatus(order) : ""}`));
   const area = [order.deliveryDepartment, order.deliveryCommune].filter(Boolean).join(" · ");
   fragment.append(element("p", "record-card__meta", `Remise : ${readable(order.deliveryMethod)}${area ? ` · Zone : ${area}` : ""}${order.deliveryFee ? ` · Frais de livraison : ${formatMoney(order.deliveryFee)}` : ""}`));
   fragment.append(element("p", "record-card__amount", `Articles : ${formatMoney(order.subtotal)} · Livraison : ${formatMoney(order.deliveryFee)} · Prix avant frais de transaction : ${formatMoney(order.amount)} · Frais : ${formatMoney(order.transactionFee)} · Total payé : ${formatMoney(order.totalAmount)}`));
@@ -298,12 +299,12 @@ function renderOrder(order) {
   heading.append(element("span", "record-card__status", readable(order.status)));
   card.append(heading);
   card.append(element("p", "record-card__meta", `${order.providerName || "Pharmacie NEXA"} · ${formatDate(order.createdAt)}`));
-  card.append(element("p", "record-card__meta", `Paiement : ${readable(order.paymentStatus)} · Règlement : ${readable(order.settlementStatus)} · Mode : ${paymentMethod(order.paymentMethod)} · Remise : ${readable(order.deliveryMethod)}${refundStatus(order)}`));
+  card.append(element("p", "record-card__meta", `Paiement : ${readable(order.paymentStatus)} · Règlement : ${readable(order.settlementStatus)} · Mode : ${paymentMethod(order.paymentMethod)} · Remise : ${readable(order.deliveryMethod)}${allowPartialRefunds ? refundStatus(order) : ""}`));
   card.append(element("p", "record-card__amount", `${order.itemCount} article(s) · Montant avant frais : ${formatMoney(order.amount)} · Frais : ${formatMoney(order.transactionFee)} · Total payé : ${formatMoney(order.totalAmount)}`));
-  if (Number(order.refundedAmount) > 0) card.append(element("p", "record-card__meta", `Remboursements déjà consignés : ${formatMoney(order.refundedAmount)} · ${readable(order.refundStatus)}`));
-  attachPartialRefundControls(card, { ...order, kind: "pharmacy" });
+  if (allowPartialRefunds && Number(order.refundedAmount) > 0) card.append(element("p", "record-card__meta", `Remboursements déjà consignés : ${formatMoney(order.refundedAmount)} · ${readable(order.refundStatus)}`));
+  if (allowPartialRefunds) attachPartialRefundControls(card, { ...order, kind: "pharmacy" });
   if (order.requiresPrescription) card.append(element("p", "record-card__meta", "Commande liée à une ordonnance NEXA. Le contenu de l’ordonnance n’est pas affiché ici."));
-  const refundAction = refundLink(order);
+  const refundAction = allowPartialRefunds ? refundLink(order) : null;
   if (refundAction) card.append(refundAction);
 
   const detailId = `pharmacy-order-detail-${order.id}`;
@@ -410,12 +411,14 @@ async function loadPage(reset) {
   }
 }
 
-export function loadPharmacyOrdersAdmin(user) {
+export function loadPharmacyOrdersAdmin(user, { allowPartialRefunds: nextRefundPermission = false } = {}) {
   const nextUser = user || null;
-  if (adminUser !== nextUser) {
+  const nextAllowsRefunds = nextRefundPermission === true;
+  if (adminUser !== nextUser || allowPartialRefunds !== nextAllowsRefunds) {
     generation += 1;
     loadingPage = false;
     adminUser = nextUser;
+    allowPartialRefunds = nextAllowsRefunds;
     cursor = "";
     hasMore = false;
     loadedCount = 0;
@@ -428,6 +431,7 @@ export function loadPharmacyOrdersAdmin(user) {
 export function clearPharmacyOrdersAdmin() {
   generation += 1;
   adminUser = null;
+  allowPartialRefunds = false;
   cursor = "";
   hasMore = false;
   loadingPage = false;
