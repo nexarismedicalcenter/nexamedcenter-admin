@@ -4,6 +4,9 @@ const root = document.querySelector("#agenda-admin-panel");
 const form = document.querySelector("#agenda-admin-period");
 const fromInput = document.querySelector("#agenda-admin-from");
 const toInput = document.querySelector("#agenda-admin-to");
+const bookingTypeInput = document.querySelector("#agenda-admin-booking-type");
+const statusInput = document.querySelector("#agenda-admin-status");
+const providerInput = document.querySelector("#agenda-admin-provider");
 const list = document.querySelector("#agenda-admin-list");
 const loading = document.querySelector("#agenda-admin-loading");
 const empty = document.querySelector("#agenda-admin-empty");
@@ -21,6 +24,7 @@ let adminUser = null;
 let cursor = "";
 let loadingPage = false;
 let generation = 0;
+let activeFilters = null;
 
 function dateValue(date) {
   const year = date.getFullYear();
@@ -87,10 +91,31 @@ function renderAppointment(appointment) {
   return card;
 }
 
+function currentFilters() {
+  return {
+    from: fromInput.value,
+    to: toInput.value,
+    bookingType: bookingTypeInput.value,
+    status: statusInput.value.trim().toUpperCase(),
+    provider: providerInput.value.trim(),
+  };
+}
+
+function filtersChanged() {
+  if (!activeFilters) return true;
+  const draft = currentFilters();
+  return Object.keys(activeFilters).some((key) => draft[key] !== activeFilters[key]);
+}
+
+function updateMoreButton() {
+  moreButton.disabled = loadingPage || !cursor || filtersChanged();
+}
+
 async function loadPage(reset = false) {
   if (!adminUser || loadingPage) return;
-  const from = fromInput.value;
-  const to = toInput.value;
+  const filters = reset ? currentFilters() : activeFilters;
+  if (!filters) return;
+  const { from, to } = filters;
   const start = new Date(`${from}T00:00:00.000Z`).getTime();
   const end = new Date(`${to}T00:00:00.000Z`).getTime();
   const days = (end - start) / 86_400_000 + 1;
@@ -101,6 +126,7 @@ async function loadPage(reset = false) {
   if (reset) {
     generation += 1;
     cursor = "";
+    activeFilters = filters;
     list.replaceChildren();
     empty.hidden = true;
     moreButton.hidden = true;
@@ -116,14 +142,11 @@ async function loadPage(reset = false) {
   root.setAttribute("aria-busy", "true");
   loading.hidden = false;
   reloadButton.disabled = true;
-  fromInput.disabled = true;
-  toInput.disabled = true;
-  form.querySelector("button[type='submit']").disabled = true;
+  for (const control of form.querySelectorAll("input, select, button")) control.disabled = true;
   moreButton.disabled = true;
   try {
     const payload = await requestNexaAdminFunction(user, "nexaAdminAgenda", "GET", undefined, {
-      from,
-      to,
+      ...filters,
       ...(requestCursor ? { cursor: requestCursor } : {}),
     });
     if (adminUser !== user || requestGeneration !== generation) return;
@@ -133,8 +156,10 @@ async function loadPage(reset = false) {
     moreButton.hidden = !cursor;
     empty.hidden = list.childElementCount > 0;
     setMessage(list.childElementCount
-      ? `${list.childElementCount} rendez-vous affiché(s) pour cette période.`
-      : "Aucun rendez-vous sur cette période.");
+      ? `${list.childElementCount} rendez-vous affiché(s) pour cette recherche.`
+      : cursor
+        ? "Aucun rendez-vous correspondant sur cette page; chargez la suite pour continuer la recherche."
+        : "Aucun rendez-vous ne correspond à ces filtres.");
   } catch (error) {
     if (adminUser === user && requestGeneration === generation) {
       setMessage(error instanceof NexaAdminError ? error.message : "L’agenda ne peut pas être chargé.", true);
@@ -145,10 +170,8 @@ async function loadPage(reset = false) {
       root.setAttribute("aria-busy", "false");
       loading.hidden = true;
       reloadButton.disabled = false;
-      fromInput.disabled = false;
-      toInput.disabled = false;
-      form.querySelector("button[type='submit']").disabled = false;
-      moreButton.disabled = !cursor;
+      for (const control of form.querySelectorAll("input, select, button")) control.disabled = false;
+      updateMoreButton();
     }
   }
 }
@@ -158,6 +181,7 @@ export function loadAgendaAdmin(user) {
   if (adminUser !== nextUser) {
     generation += 1;
     loadingPage = false;
+    activeFilters = null;
     adminUser = nextUser;
   }
   if (!adminUser) return;
@@ -170,6 +194,7 @@ export function clearAgendaAdmin() {
   adminUser = null;
   cursor = "";
   loadingPage = false;
+  activeFilters = null;
   root.setAttribute("aria-busy", "false");
   list.replaceChildren();
   loading.hidden = true;
@@ -180,9 +205,14 @@ export function clearAgendaAdmin() {
   fromInput.disabled = false;
   toInput.disabled = false;
   form.querySelector("button[type='submit']").disabled = false;
+  for (const control of form.querySelectorAll("input, select")) control.disabled = false;
   setMessage("");
 }
 
 form.addEventListener("submit", (event) => { event.preventDefault(); void loadPage(true); });
 reloadButton.addEventListener("click", () => { void loadPage(true); });
 moreButton.addEventListener("click", () => { if (cursor) void loadPage(false); });
+for (const control of form.querySelectorAll("input, select")) {
+  control.addEventListener("input", updateMoreButton);
+  control.addEventListener("change", updateMoreButton);
+}

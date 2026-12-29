@@ -462,9 +462,20 @@
           <input id="agenda-admin-from" name="from" type="date" required>
           <label for="agenda-admin-to">Au</label>
           <input id="agenda-admin-to" name="to" type="date" required>
+          <label for="agenda-admin-booking-type">Type</label>
+          <select id="agenda-admin-booking-type" name="bookingType">
+            <option value="">Tous les types</option>
+            <option value="teleconsultation">Téléconsultation</option>
+            <option value="doctor_proposed_appointment">Proposé par le médecin</option>
+            <option value="home_visit">Visite à domicile</option>
+          </select>
+          <label for="agenda-admin-status">État exact</label>
+          <input id="agenda-admin-status" name="status" type="text" maxlength="48" autocomplete="off" placeholder="ex. CONFIRMED">
+          <label for="agenda-admin-provider">Professionnel</label>
+          <input id="agenda-admin-provider" name="provider" type="search" maxlength="120" autocomplete="off" placeholder="Rechercher un nom">
           <button class="button button--primary" type="submit">Afficher les rendez-vous</button>
         </form>
-        <p class="section-note">Période maximale : 31 jours, selon le calendrier d’Haïti (America/Port-au-Prince).</p>
+        <p class="section-note">Période maximale : 31 jours, selon le calendrier d’Haïti (America/Port-au-Prince). Les filtres de type, d’état et de professionnel ne consultent aucune donnée patient.</p>
         <p id="agenda-admin-message" class="message" role="status" aria-live="polite" hidden></p>
         <p id="agenda-admin-loading" class="loading" role="status" hidden>Chargement de l’agenda…</p>
         <p id="agenda-admin-empty" class="empty-state" hidden>Aucun rendez-vous sur cette période.</p>
