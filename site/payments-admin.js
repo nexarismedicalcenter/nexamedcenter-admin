@@ -11,12 +11,17 @@ const summaryPaid = document.querySelector("#payment-admin-summary-paid");
 const moreButton = document.querySelector("#payment-admin-more");
 const reloadButton = document.querySelector("#payment-admin-reload");
 const exportButton = document.querySelector("#payment-admin-export");
+const periodForm = document.querySelector("#payment-admin-period");
+const fromInput = document.querySelector("#payment-admin-from");
+const toInput = document.querySelector("#payment-admin-to");
+const periodSubmitButton = periodForm.querySelector("button[type='submit']");
 
 let activeUser = null;
 let nextCursor = null;
 let loadSequence = 0;
 let isLoading = false;
 let payments = [];
+let activePeriod = null;
 
 const typeLabels = {
   appointment: "Rendez-vous",
@@ -53,6 +58,40 @@ function setMessage(text, isError = false) {
   message.textContent = text || "";
   message.hidden = !text;
   message.classList.toggle("message--error", isError);
+}
+
+function localDateValue(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function initializePaymentPeriod() {
+  if (fromInput.value && toInput.value) return;
+  const end = new Date();
+  const start = new Date(end);
+  start.setDate(start.getDate() - 29);
+  fromInput.value = localDateValue(start);
+  toInput.value = localDateValue(end);
+}
+
+function readPaymentPeriod() {
+  const from = fromInput.value;
+  const to = toInput.value;
+  const fromMs = Date.parse(`${from}T00:00:00.000Z`);
+  const toMs = Date.parse(`${to}T00:00:00.000Z`);
+  const dayCount = (toMs - fromMs) / 86_400_000 + 1;
+  if (!from || !to || !Number.isFinite(dayCount) || !Number.isSafeInteger(dayCount) || dayCount < 1 || dayCount > 31) {
+    throw new NexaAdminError("invalid-payment-period", "Choisissez une période comprise entre 1 et 31 jours.", 400);
+  }
+  return { from, to };
+}
+
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (/^[\t\r\n ]*[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replaceAll('"', '""')}"`;
 }
 
 function renderPayment(payment) {
@@ -109,7 +148,7 @@ function exportLoadedPayments() {
       payment.createdAt,
     ]),
   ];
-  const csv = rows.map((row) => row.map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`).join(",")).join("\n");
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -121,6 +160,13 @@ function exportLoadedPayments() {
 export async function loadPaymentsAdmin(user, { reset = false } = {}) {
   if (!user) return;
   if (reset) {
+    initializePaymentPeriod();
+    try {
+      activePeriod = readPaymentPeriod();
+    } catch (error) {
+      setMessage(error instanceof NexaAdminError ? error.message : "Choisissez une période valide.", true);
+      return;
+    }
     activeUser = user;
     nextCursor = null;
     loadSequence += 1;
@@ -137,20 +183,22 @@ export async function loadPaymentsAdmin(user, { reset = false } = {}) {
   loading.hidden = false;
   moreButton.disabled = true;
   reloadButton.disabled = true;
+  periodSubmitButton.disabled = true;
   try {
+    const query = { ...activePeriod, ...(cursor ? { cursor } : {}) };
     const payload = await requestNexaAdminFunction(
       user,
       "nexaAdminPayments",
       "GET",
       undefined,
-      cursor ? { cursor } : undefined,
+      query,
     );
     if (sequence !== loadSequence || activeUser !== user) return;
     const page = Array.isArray(payload.payments) ? payload.payments : [];
     payments = reset ? page : [...payments, ...page];
     nextCursor = typeof payload.nextCursor === "string" ? payload.nextCursor : null;
     updateList();
-    setMessage("");
+    setMessage(`Paiements du ${activePeriod.from} au ${activePeriod.to}.`);
   } catch (error) {
     if (sequence === loadSequence && activeUser === user) {
       const text = error instanceof NexaAdminError ? error.message : "Les paiements ne sont pas disponibles pour le moment.";
@@ -162,6 +210,7 @@ export async function loadPaymentsAdmin(user, { reset = false } = {}) {
       loading.hidden = true;
       moreButton.disabled = !nextCursor;
       reloadButton.disabled = false;
+      periodSubmitButton.disabled = false;
     }
   }
 }
@@ -169,6 +218,7 @@ export async function loadPaymentsAdmin(user, { reset = false } = {}) {
 export function clearPaymentsAdmin() {
   loadSequence += 1;
   activeUser = null;
+  activePeriod = null;
   nextCursor = null;
   isLoading = false;
   payments = [];
@@ -183,12 +233,18 @@ export function clearPaymentsAdmin() {
   moreButton.hidden = true;
   moreButton.disabled = false;
   reloadButton.disabled = false;
+  periodSubmitButton.disabled = false;
   exportButton.disabled = true;
   setMessage("");
 }
 
 moreButton.addEventListener("click", () => {
   if (activeUser) void loadPaymentsAdmin(activeUser);
+});
+
+periodForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (activeUser) void loadPaymentsAdmin(activeUser, { reset: true });
 });
 
 reloadButton.addEventListener("click", () => {
