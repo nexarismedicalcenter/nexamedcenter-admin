@@ -41,7 +41,7 @@ Console indépendante en HTML, CSS et JavaScript, publiée séparément du site 
 
 La catégorie « Laboratoires et centres d’imagerie » du répertoire isole ces comptes et pagine leur liste. Leurs cartes incluent un rapport opérationnel agrégé et un formulaire pour corriger les champs publics de l’établissement. La correction exige un motif codé et passe par `nexaAdminDiagnosticCenters`; la fonction ne modifie ni l’état de vérification ni la visibilité du partenaire, les commandes ou les paiements. Le journal contient les champs modifiés et le motif, sans copier les nouvelles valeurs.
 
-Le panneau des rendez-vous comprend une synthèse agrégée sur une période inclusive de 1 à 31 jours selon le calendrier d’Haïti : volumes par statut et montants bruts des services payés et des frais NEXARIS. Il ne renvoie aucune identité patient, contenu clinique, commission ou somme de versement.
+Le panneau des rendez-vous comprend une synthèse agrégée sur une période inclusive de 1 à 31 jours selon le calendrier d’Haïti : volumes par statut et montants bruts des services payés et des frais NEXARIS. Il ne renvoie aucune identité patient, contenu clinique, commission ou somme de versement. Le backend `7e8c9b8` est déployé; le dashboard `a8467fb` a été publié par le workflow Pages `52612132350` (succès). La route refuse les appels anonymes; l’essai avec une session admin NEXA reste à faire.
 
 Le panneau des rendez-vous comprend une synthèse agrégée sur une période inclusive de 1 à 31 jours selon le calendrier d’Haïti : volumes par statut et montants bruts des services payés et des frais NEXARIS. Il ne renvoie aucune identité patient, contenu clinique, commission ou somme de versement.
 
