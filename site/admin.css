@@ -228,6 +228,11 @@ button { cursor: pointer; }
 .diagnostic-order-timeline[hidden] { display: none; }
 .diagnostic-order-timeline__toggle { align-self: start; }
 .diagnostic-order-timeline__list { display: grid; gap: .45rem; margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .82rem; }
+.diagnostic-order-details { display: grid; gap: .55rem; padding: .75rem; border: 1px solid #dbe8e2; border-radius: .75rem; background: #fbfdfc; }
+.diagnostic-order-details[hidden] { display: none; }
+.diagnostic-order-details__toggle { align-self: start; }
+.diagnostic-order-details__item { padding: .65rem; border: 1px solid #e5eee9; border-radius: .6rem; background: #fff; }
+.diagnostic-order-details__item strong { color: var(--ink); font-size: .88rem; }
 .diagnostic-service-settings-form { display: grid; gap: .8rem; }
 .diagnostic-service-settings-form fieldset { display: flex; flex-wrap: wrap; gap: .75rem 1.4rem; padding: .8rem; border: 1px solid #dbe8e2; border-radius: .8rem; }
 .diagnostic-service-settings-form legend { padding: 0 .25rem; color: var(--brand-strong); font-size: .82rem; font-weight: 800; }

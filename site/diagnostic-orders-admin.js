@@ -219,6 +219,49 @@ function renderOrder(order) {
     String(Number(order.itemCount) || 0) + " service(s) · Prix : " + formatMoney(order.amount) +
     " · Frais : " + formatMoney(order.transactionFee) +
     " · Total : " + formatMoney(order.totalAmount)));
+  const detailsButton = element("button", "button button--secondary diagnostic-order-details__toggle", "Afficher les examens de la commande");
+  detailsButton.type = "button";
+  detailsButton.setAttribute("aria-expanded", "false");
+  const details = element("div", "diagnostic-order-details");
+  details.hidden = true;
+  detailsButton.addEventListener("click", async () => {
+    if (detailsButton.disabled) return;
+    if (details.dataset.loaded === "true") {
+      details.hidden = !details.hidden;
+      detailsButton.setAttribute("aria-expanded", String(!details.hidden));
+      detailsButton.textContent = details.hidden ? "Afficher les examens de la commande" : "Masquer les examens de la commande";
+      return;
+    }
+    if (!adminUser) return;
+    const user = adminUser;
+    const requestGeneration = generation;
+    detailsButton.disabled = true;
+    details.hidden = false;
+    details.replaceChildren(element("p", "loading", "Chargement des examens…"));
+    try {
+      const payload = await requestNexaAdminFunction(user, "nexaAdminDiagnosticOrders", "POST", { action: "DETAILS", orderId: order.id });
+      if (adminUser !== user || requestGeneration !== generation) return;
+      const items = Array.isArray(payload.items) ? payload.items : [];
+      const rows = items.map((item) => {
+        const row = element("article", "diagnostic-order-details__item");
+        row.append(element("strong", "", `${Number(item.number) || ""}. ${item.name || "Examen sans nom"}`));
+        const metadata = [item.category, readableStatus(item.resultStatus), item.hasResult ? "Fichier transmis" : "Aucun fichier transmis"]
+          .filter(Boolean).join(" · ");
+        row.append(element("p", "record-card__meta", metadata + " · " + formatMoney(item.amount)));
+        return row;
+      });
+      details.dataset.loaded = "true";
+      details.replaceChildren(...(rows.length ? rows : [element("p", "record-card__meta", "Aucun examen enregistré dans cette commande.")]));
+      detailsButton.setAttribute("aria-expanded", "true");
+      detailsButton.textContent = "Masquer les examens de la commande";
+    } catch (error) {
+      if (adminUser === user && requestGeneration === generation) {
+        details.replaceChildren(element("p", "message message--error", error instanceof Error ? error.message : "Les examens ne sont pas accessibles."));
+      }
+    } finally {
+      if (adminUser === user && requestGeneration === generation) detailsButton.disabled = false;
+    }
+  });
   const timelineButton = element("button", "button button--secondary diagnostic-order-timeline__toggle", "Afficher le suivi des statuts");
   timelineButton.type = "button";
   timelineButton.setAttribute("aria-expanded", "false");
@@ -259,7 +302,7 @@ function renderOrder(order) {
       if (adminUser === user && requestGeneration === generation) timelineButton.disabled = false;
     }
   });
-  card.append(timelineButton, timeline);
+  card.append(detailsButton, details, timelineButton, timeline);
   attachPartialRefundControls(card, order);
   return card;
 }
