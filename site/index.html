@@ -605,6 +605,41 @@
         </div>
       </section>
 
+      <section id="pharmacy-incidents-panel" class="panel section-panel" aria-labelledby="pharmacy-incidents-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Pharma · Suivi opérationnel</p>
+            <h2 id="pharmacy-incidents-title">Incidents pharmacie</h2>
+            <p>Consignez les litiges de commande, problèmes de paiement, produits manquants et erreurs de traitement. Décrivez uniquement le problème opérationnel, sans renseignement médical ni donnée personnelle du patient.</p>
+          </div>
+          <span id="pharmacy-incidents-count" class="count-badge">—</span>
+        </div>
+        <form id="pharmacy-incident-create-form" class="pharmacy-incident-form">
+          <label>Titre <input name="title" type="text" maxlength="160" required></label>
+          <label>Type
+            <select name="type" required>
+              <option value="order_dispute">Litige de commande</option>
+              <option value="payment_dispute">Litige de paiement</option>
+              <option value="missing_product">Produit manquant</option>
+              <option value="order_error">Erreur de commande</option>
+              <option value="refund_error">Problème de remboursement</option>
+              <option value="other">Autre problème opérationnel</option>
+            </select>
+          </label>
+          <label>Référence de commande NEXA (facultatif) <input name="orderId" type="text" maxlength="200" autocomplete="off"></label>
+          <label class="pharmacy-incident-form__description">Description opérationnelle<textarea name="description" minlength="10" maxlength="1200" rows="3" required></textarea></label>
+          <p class="section-note pharmacy-incident-form__note">N’inscrivez ni diagnostic, ni ordonnance, ni nom, ni téléphone, ni adresse du patient.</p>
+          <button id="pharmacy-incident-create" class="button button--primary" type="submit">Créer l’incident</button>
+        </form>
+        <p id="pharmacy-incidents-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="pharmacy-incidents-loading" class="loading" role="status" hidden>Chargement des incidents pharmacie…</p>
+        <p id="pharmacy-incidents-empty" class="empty-state" hidden>Aucun incident pharmacie enregistré.</p>
+        <div id="pharmacy-incidents-list" class="record-list" aria-live="polite"></div>
+        <div class="form-actions">
+          <button id="pharmacy-incidents-more" class="button button--secondary" type="button" hidden>Charger les incidents précédents</button>
+        </div>
+      </section>
+
         <section class="panel section-panel nursing-admin-panel" aria-labelledby="nursing-settings-title">
         <div class="section-heading">
           <div>

@@ -224,6 +224,18 @@ button { cursor: pointer; }
 @media(max-width:650px){.diagnostic-contracts-controls,.diagnostic-contracts-upload{grid-template-columns:minmax(0,1fr)}.diagnostic-contracts-controls>*{grid-column:1!important}.diagnostic-contracts-controls button,.diagnostic-contracts-upload button{width:100%}}
 .nursing-profile-photo { width: 72px; height: 72px; margin-bottom: .6rem; border: 1px solid var(--line); border-radius: 50%; object-fit: cover; background: #f1f7f4; }
 .pharmacy-review-card { display: grid; gap: .55rem; }
+.pharmacy-incident-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; margin: 0 0 1rem; padding: 1rem; border: 1px solid #dbe8e2; border-radius: .85rem; background: #fbfdfc; }
+.pharmacy-incident-form > label,.pharmacy-incident-update > label { display: grid; gap: .35rem; min-width: 0; color: #365c52; font-size: .8rem; font-weight: 750; }
+.pharmacy-incident-form :is(input,select,textarea),.pharmacy-incident-update :is(select,textarea) { width: 100%; min-height: 42px; padding: .6rem .7rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; font-weight: 400; }
+.pharmacy-incident-form textarea,.pharmacy-incident-update textarea { min-height: 74px; resize: vertical; }
+.pharmacy-incident-form :is(input,select,textarea):focus-visible,.pharmacy-incident-update :is(select,textarea):focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.pharmacy-incident-form__description,.pharmacy-incident-form__note { grid-column: 1 / -1; }
+.pharmacy-incident-form .button { justify-self: start; }
+.pharmacy-incident-card { display: grid; gap: .55rem; }
+.pharmacy-incident-card h3,.pharmacy-incident-card p { margin: 0; }
+.pharmacy-incident-card__meta { color: var(--muted); font-size: .8rem; }
+.pharmacy-incident-card__notes { display: grid; gap: .45rem; margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .82rem; }
+.pharmacy-incident-update { display: grid; grid-template-columns: minmax(170px,.5fr) minmax(220px,1fr) auto; align-items: end; gap: .65rem; padding-top: .75rem; border-top: 1px solid var(--line); }
 .pharmacy-review-card h3 { margin: 0; color: var(--brand-strong); font-size: 1rem; }
 .pharmacy-review-card p { margin-block: 0; }
 .pharmacy-review-card textarea { box-sizing: border-box; width: 100%; min-height: 58px; padding: .6rem .7rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; resize: vertical; }
@@ -300,6 +312,9 @@ button { cursor: pointer; }
   body.pharmacy-report-printing #pharmacy-report-panel #pharmacy-report-loading { display: none !important; }
 }
 @media(max-width:480px) {
+  .pharmacy-incident-form,.pharmacy-incident-update { grid-template-columns: 1fr; }
+  .pharmacy-incident-form__description,.pharmacy-incident-form__note { grid-column: auto; }
+  .pharmacy-incident-form .button { width: 100%; }
   .topbar { align-items: flex-start; }
   .account-actions { align-items: flex-end; flex-direction: column; gap: .3rem; }
   .account-label { max-width: 18ch; }
