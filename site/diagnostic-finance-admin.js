@@ -5,6 +5,7 @@ const form = document.querySelector("#diagnostic-finance-period");
 const fromInput = document.querySelector("#diagnostic-finance-from");
 const toInput = document.querySelector("#diagnostic-finance-to");
 const reloadButton = document.querySelector("#diagnostic-finance-reload");
+const exportButton = document.querySelector("#diagnostic-finance-export");
 const message = document.querySelector("#diagnostic-finance-message");
 const loading = document.querySelector("#diagnostic-finance-loading");
 const summary = document.querySelector("#diagnostic-finance-summary");
@@ -13,6 +14,7 @@ const services = document.querySelector("#diagnostic-finance-services");
 let adminUser = null;
 let loadingReport = false;
 let generation = 0;
+let latestReport = null;
 
 function localDateValue(date) {
   const year = date.getFullYear();
@@ -50,6 +52,9 @@ function setMessage(text, isError = false) {
 }
 
 function renderSummary(report) {
+  latestReport = report;
+  exportButton.hidden = false;
+  exportButton.disabled = false;
   const metrics = [
     ["Commandes sur la période", report.orderCount],
     ["Paiements confirmés", report.confirmedPaymentCount],
@@ -79,8 +84,66 @@ function renderSummary(report) {
   }));
 }
 
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (/^[\t\r\n ]*[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replaceAll('"', '""')}"`;
+}
+
+function exportReport(report) {
+  const rows = [
+    ["Section", "Service", "Indicateur", "Valeur"],
+    ["Période", "", "Début", report.period?.from || ""],
+    ["Période", "", "Fin", report.period?.to || ""],
+    ["Synthèse", "", "Commandes", report.orderCount ?? 0],
+    ["Synthèse", "", "Paiements confirmés", report.confirmedPaymentCount ?? 0],
+    ["Synthèse", "", "Prix des services (HTG)", report.grossServiceAmount ?? 0],
+    ["Synthèse", "", "Frais de transaction NEXARIS (HTG)", report.transactionFeesForNexaris ?? 0],
+    ["Synthèse", "", "Total facturé (HTG)", report.grossTotalCharged ?? 0],
+    ["Synthèse", "", "Services remboursés (HTG)", report.refundedServiceAmount ?? 0],
+    ["Synthèse", "", "Note comptable", report.accountingNote || ""],
+  ];
+  for (const [key, label] of [["laboratory", "Nexa - Lab"], ["imaging", "Nexa - Imaging"]]) {
+    const data = report.byService?.[key] || {};
+    rows.push(
+      ["Service", label, "Commandes", data.orderCount ?? 0],
+      ["Service", label, "Paiements confirmés", data.confirmedPaymentCount ?? 0],
+      ["Service", label, "Prix des services (HTG)", data.grossServiceAmount ?? 0],
+      ["Service", label, "Frais de transaction NEXARIS (HTG)", data.transactionFeesForNexaris ?? 0],
+      ["Service", label, "Total facturé (HTG)", data.grossTotalCharged ?? 0],
+      ["Service", label, "Services remboursés (HTG)", data.refundedServiceAmount ?? 0],
+    );
+    for (const [title, counts] of [
+      ["Commandes par état", data.statusCounts],
+      ["Paiements par état", data.paymentStatusCounts],
+      ["Modes de paiement", data.paymentMethodCounts],
+      ["Modes de remboursement", data.refundMethodCounts],
+    ]) {
+      for (const [value, count] of Object.entries(counts || {}).sort(([left], [right]) => left.localeCompare(right, "fr"))) {
+        rows.push([title, label, value, count]);
+      }
+    }
+  }
+  const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(";")).join("\r\n")}`;
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  const datePart = (value) => String(value || "").replaceAll("-", "") || "periode";
+  link.href = url;
+  link.download = `nexa-lab-imagerie-finances-${datePart(report.period?.from)}-${datePart(report.period?.to)}.csv`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
 async function loadReport() {
   if (!adminUser || loadingReport) return;
+  latestReport = null;
+  exportButton.hidden = true;
+  exportButton.disabled = true;
+  summary.hidden = true;
+  summary.replaceChildren();
+  services.replaceChildren();
   const from = fromInput.value;
   const to = toInput.value;
   if (!from || !to) {
@@ -153,6 +216,9 @@ export function clearDiagnosticFinanceAdmin() {
   summary.hidden = true;
   summary.replaceChildren();
   services.replaceChildren();
+  latestReport = null;
+  exportButton.hidden = true;
+  exportButton.disabled = true;
   setMessage("");
 }
 
@@ -161,3 +227,8 @@ form.addEventListener("submit", (event) => {
   void loadReport();
 });
 reloadButton.addEventListener("click", () => { void loadReport(); });
+exportButton.addEventListener("click", () => {
+  if (!latestReport) return;
+  exportReport(latestReport);
+  setMessage("Le rapport financier agrégé a été exporté en CSV.");
+});

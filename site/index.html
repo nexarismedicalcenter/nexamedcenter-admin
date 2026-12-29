@@ -185,7 +185,10 @@
             <h2 id="diagnostic-finance-admin-title">Synthèse financière laboratoire et imagerie</h2>
             <p>Montants des commandes et remboursements enregistrés. Cette synthèse ne calcule pas de commissions ni de sommes dues aux partenaires.</p>
           </div>
-          <button id="diagnostic-finance-reload" class="button button--secondary" type="button">Actualiser le rapport</button>
+          <div class="payment-admin-actions">
+            <button id="diagnostic-finance-export" class="button button--quiet" type="button" hidden disabled>Exporter le rapport (CSV)</button>
+            <button id="diagnostic-finance-reload" class="button button--secondary" type="button">Actualiser le rapport</button>
+          </div>
         </div>
         <form id="diagnostic-finance-period" class="diagnostic-finance-controls">
           <label for="diagnostic-finance-from">Du</label>
