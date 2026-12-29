@@ -21,17 +21,27 @@ function element(tag, className, value) {
   return node;
 }
 
-function localInputValue(date) {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
+function haitiDateValue(date) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Port-au-Prince",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function shiftDate(value, days) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
 
 function setDefaultPeriod() {
   if (!fromInput.value || !toInput.value) {
-    const end = new Date();
-    const start = new Date(end.getTime() - 30 * 24 * 60 * 60 * 1_000);
-    fromInput.value = localInputValue(start);
-    toInput.value = localInputValue(end);
+    const end = haitiDateValue(new Date());
+    fromInput.value = shiftDate(end, -30);
+    toInput.value = end;
   }
 }
 
@@ -117,10 +127,10 @@ function renderReport(report) {
   exportButton.hidden = false;
   printButton.hidden = false;
   content.replaceChildren();
-  const from = report.period?.from ? new Date(report.period.from) : null;
-  const to = report.period?.to ? new Date(report.period.to) : null;
-  const periodText = from && to && Number.isFinite(from.getTime()) && Number.isFinite(to.getTime())
-    ? `Période : ${new Intl.DateTimeFormat("fr-HT", { dateStyle: "medium", timeStyle: "short" }).format(from)} – ${new Intl.DateTimeFormat("fr-HT", { dateStyle: "medium", timeStyle: "short" }).format(to)}`
+  const from = report.period?.from || "";
+  const to = report.period?.to || "";
+  const periodText = /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to)
+    ? `Période inclusive (heure d’Haïti) : ${new Intl.DateTimeFormat("fr-HT", { dateStyle: "medium", timeZone: "America/Port-au-Prince" }).format(new Date(`${from}T12:00:00Z`))} – ${new Intl.DateTimeFormat("fr-HT", { dateStyle: "medium", timeZone: "America/Port-au-Prince" }).format(new Date(`${to}T12:00:00Z`))}`
     : "Période sélectionnée";
   content.append(element("p", "pharmacy-report-period", periodText));
 
@@ -166,8 +176,8 @@ async function loadReport(user) {
       throw new NexaAdminError("invalid-pharmacy-report-period", "Sélectionnez les deux dates du rapport.", 400);
     }
     const result = await requestNexaAdminFunction(user, "nexaAdminPharmacyReport", "GET", undefined, {
-      from: from.toISOString(),
-      to: to.toISOString(),
+      from: fromInput.value,
+      to: toInput.value,
     });
     if (sequence !== requestSequence || user !== activeUser) return;
     renderReport(result.report || {});
