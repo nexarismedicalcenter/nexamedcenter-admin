@@ -520,6 +520,37 @@
         </div>
       </section>
 
+      <section id="notification-summary-admin-panel" class="panel section-panel" aria-labelledby="notification-summary-admin-title" aria-busy="false">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Suivi agrégé NEXA</p>
+            <h2 id="notification-summary-admin-title">Notifications aux utilisateurs</h2>
+            <p>Compteurs des notifications créées dans l’application. Cette vue ne montre ni identité, ni titre, ni message et ne confirme pas la livraison e-mail ou push.</p>
+          </div>
+          <button id="notification-summary-admin-reload" class="button button--secondary" type="button">Actualiser</button>
+        </div>
+        <form id="notification-summary-admin-period" class="agenda-admin-controls">
+          <label for="notification-summary-admin-from">Du</label>
+          <input id="notification-summary-admin-from" name="from" type="date" required>
+          <label for="notification-summary-admin-to">Au</label>
+          <input id="notification-summary-admin-to" name="to" type="date" required>
+          <button class="button button--primary" type="submit">Afficher la période</button>
+        </form>
+        <p class="section-note">Période maximale : 31 jours, selon le calendrier d’Haïti. Chargez toutes les pages pour obtenir le total complet.</p>
+        <div class="overview-grid" aria-label="Synthèse des notifications chargées">
+          <article class="overview-card"><span>Notifications chargées</span><strong id="notification-summary-admin-count">0</strong></article>
+          <article class="overview-card"><span>Lues</span><strong id="notification-summary-admin-read">0</strong></article>
+          <article class="overview-card"><span>Non lues</span><strong id="notification-summary-admin-unread">0</strong></article>
+        </div>
+        <p id="notification-summary-admin-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="notification-summary-admin-loading" class="loading" role="status" hidden>Chargement des compteurs…</p>
+        <p id="notification-summary-admin-empty" class="empty-state" hidden>Aucune notification sur cette période.</p>
+        <div id="notification-summary-admin-list" class="record-list" aria-live="polite"></div>
+        <div class="appointment-admin-actions">
+          <button id="notification-summary-admin-more" class="button button--secondary" type="button" hidden>Charger la suite</button>
+        </div>
+      </section>
+
       <section class="panel section-panel" aria-labelledby="admin-audit-title">
         <div class="section-heading">
           <div>
