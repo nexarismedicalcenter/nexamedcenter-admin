@@ -348,6 +348,18 @@ button { cursor: pointer; }
 .pharmacy-stock-settings small { color:var(--muted); font-size:.72rem; font-weight:400; line-height:1.45; }
 .pharmacy-stock-settings__actions { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; }
 .pharmacy-stock-settings__actions .message { margin:0; }
+.pharmacy-delivery-zone-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; margin:1rem 0; padding:1rem; border:1px solid #dbe8e2; border-radius:.85rem; background:#f8fbf9; }
+.pharmacy-delivery-zone-form > label:not(.confirm-row) { display:grid; align-content:start; gap:.35rem; min-width:0; color:#365c52; font-size:.8rem; font-weight:750; }
+.pharmacy-delivery-zone-form input:not([type="checkbox"]) { box-sizing:border-box; width:100%; min-height:42px; padding:.6rem .7rem; border:1px solid #cbdcd5; border-radius:8px; color:var(--ink); background:#fff; font:inherit; font-weight:400; }
+.pharmacy-delivery-zone-form input:focus-visible { outline:3px solid #62b89e; outline-offset:2px; }
+.pharmacy-delivery-zone-form__active { align-self:end; min-height:42px; }
+.pharmacy-delivery-zone-form__actions { grid-column:1/-1; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.6rem; }
+.pharmacy-delivery-zone-card { display:grid; gap:.4rem; }
+.pharmacy-delivery-zone-card__head { display:flex; align-items:flex-start; justify-content:space-between; gap:.8rem; }
+.pharmacy-delivery-zone-card__head h3 { margin:0; }
+.pharmacy-delivery-zone-card__status { color:var(--muted); font-size:.78rem; font-weight:750; }
+.pharmacy-delivery-zone-card__status[data-active="false"] { color:var(--danger); }
+@media (max-width:700px) { .pharmacy-delivery-zone-form { grid-template-columns:1fr; } .pharmacy-delivery-zone-form__actions { grid-column:auto; display:grid; } .pharmacy-delivery-zone-form__actions .button { width:100%; } }
 .diagnostic-admin-refund,.pharmacy-admin-order__return { display: grid; gap: .65rem; padding: .8rem; border: 1px solid #dbe8e2; border-radius: 10px; background: #f8fbf9; }
 .diagnostic-admin-refund h4 { margin: 0; color: var(--brand-strong); font-size: .92rem; }
 .diagnostic-admin-refund > label,.pharmacy-admin-order__return > label { display: grid; gap: .35rem; color: #365c52; font-size: .78rem; font-weight: 750; }

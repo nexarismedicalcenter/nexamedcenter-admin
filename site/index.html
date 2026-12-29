@@ -640,6 +640,31 @@
           <button id="pharmacy-product-more" class="button button--secondary" type="button" hidden>Charger les produits suivants</button>
         </section>
 
+        <section id="pharmacy-delivery-zones-panel" class="panel section-panel" aria-labelledby="pharmacy-delivery-zones-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Nexa - Pharma · Livraison</p>
+              <h2 id="pharmacy-delivery-zones-title">Zones et tarifs de livraison NEXARIS</h2>
+              <p>Le tarif de base couvre le premier article; le supplément s’applique à chaque article supplémentaire du panier. Pour une commune configurée ici, ce tarif et ce délai remplacent ceux indiqués par la pharmacie. Les changements s’appliquent aux nouvelles commandes; chaque commande garde son propre instantané.</p>
+            </div>
+            <button id="pharmacy-delivery-zones-reload" class="button button--secondary" type="button">Actualiser</button>
+          </div>
+          <p id="pharmacy-delivery-zones-message" class="message" role="status" aria-live="polite" hidden></p>
+          <p id="pharmacy-delivery-zones-loading" class="loading" role="status" hidden>Chargement des zones…</p>
+          <form id="pharmacy-delivery-zone-form" class="pharmacy-delivery-zone-form" novalidate>
+            <input id="pharmacy-delivery-zone-id" name="zoneId" type="hidden">
+            <label>Département<input name="department" maxlength="80" autocomplete="address-level1" required></label>
+            <label>Commune<input name="commune" maxlength="80" autocomplete="address-level2" required></label>
+            <label>Tarif de base pour le premier article (HTG)<input name="deliveryFee" type="number" min="0" max="100000" step="1" inputmode="numeric" required></label>
+            <label>Supplément par article additionnel (HTG)<input name="additionalUnitFee" type="number" min="0" max="100000" step="1" inputmode="numeric" required></label>
+            <label>Délai indicatif<input name="etaLabel" maxlength="80" placeholder="Ex. 1 à 2 jours" required></label>
+            <label class="confirm-row pharmacy-delivery-zone-form__active"><input name="active" type="checkbox" checked><span>Zone ouverte à la livraison</span></label>
+            <div class="pharmacy-delivery-zone-form__actions"><button id="pharmacy-delivery-zone-save" class="button button--primary" type="submit">Ajouter le tarif</button><button id="pharmacy-delivery-zone-cancel" class="button button--secondary" type="button" hidden>Annuler la modification</button></div>
+          </form>
+          <p id="pharmacy-delivery-zones-empty" class="empty-state" hidden>Aucun tarif central configuré. Les tarifs par produit des pharmacies restent utilisés.</p>
+          <div id="pharmacy-delivery-zones-list" class="record-list" aria-live="polite"></div>
+        </section>
+
         <section id="pharmacy-references-panel" class="panel section-panel" aria-labelledby="pharmacy-references-title">
           <div class="section-heading">
             <div>
