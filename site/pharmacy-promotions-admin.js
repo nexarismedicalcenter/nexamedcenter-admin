@@ -254,4 +254,3 @@ form?.addEventListener("submit", (event) => { void savePromotion(event); });
 moreButton?.addEventListener("click", () => { void loadProducts({ append: true }); });
 clearButton?.addEventListener("click", () => { void clearPromotions(); });
 form?.elements.namedItem("type")?.addEventListener("change", syncAmountConstraints);
-
