@@ -586,6 +586,25 @@
           <button id="pharmacy-product-more" class="button button--secondary" type="button" hidden>Charger les produits suivants</button>
         </section>
 
+        <section id="pharmacy-references-panel" class="panel section-panel" aria-labelledby="pharmacy-references-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Nexa - Pharma · Référentiel maître</p>
+              <h2 id="pharmacy-references-title">Référentiel des médicaments</h2>
+              <p>Gérez les choix proposés aux pharmacies pour la forme, la voie d’administration et la classe thérapeutique. Ces valeurs sont aussi contrôlées par le serveur à l’enregistrement.</p>
+            </div>
+          </div>
+          <p id="pharmacy-references-message" class="message" role="status" aria-live="polite" hidden></p>
+          <p id="pharmacy-references-loading" class="loading" role="status" hidden>Chargement du référentiel…</p>
+          <form id="pharmacy-references-form" class="pharmacy-reference-form">
+            <label>Version du référentiel<input name="version" maxlength="40" required></label>
+            <label>Formes pharmaceutiques<textarea name="pharmaceuticalForms" rows="8" required spellcheck="false"></textarea><span class="section-note">Une valeur par ligne.</span></label>
+            <label>Voies d’administration<textarea name="administrationRoutes" rows="8" required spellcheck="false"></textarea><span class="section-note">Une valeur par ligne.</span></label>
+            <label>Classes thérapeutiques<textarea name="therapeuticClasses" rows="8" required spellcheck="false"></textarea><span class="section-note">Une valeur par ligne.</span></label>
+            <div class="pharmacy-reference-form__actions"><button id="pharmacy-references-save" class="button button--primary" type="submit">Enregistrer le référentiel</button></div>
+          </form>
+        </section>
+
       <section id="pharmacy-orders-admin-panel" class="panel section-panel" aria-labelledby="pharmacy-orders-title">
         <div class="section-heading">
           <div>

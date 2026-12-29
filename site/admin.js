@@ -14,6 +14,7 @@ import { clearPharmacyAdmin, loadPharmacyAdmin } from "./pharmacy-admin.js";
 import { clearPharmacyOrdersAdmin, loadPharmacyOrdersAdmin } from "./pharmacy-orders-admin.js";
 import { clearPharmacyReportAdmin, loadPharmacyReportAdmin } from "./pharmacy-report-admin.js";
 import { clearPharmacyIncidentsAdmin, loadPharmacyIncidentsAdmin } from "./pharmacy-incidents-admin.js";
+import { clearPharmacyReferencesAdmin, loadPharmacyReferencesAdmin } from "./pharmacy-references-admin.js";
 import { clearAppointmentsAdmin, loadAppointmentsAdmin } from "./appointments-admin.js";
 import { clearAgendaAdmin, loadAgendaAdmin } from "./agenda-admin.js";
 import { clearPaymentsAdmin, loadPaymentsAdmin } from "./payments-admin.js";
@@ -874,6 +875,7 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     void loadPharmacyOrdersAdmin(currentUser);
     void loadPharmacyReportAdmin(currentUser);
     void loadPharmacyIncidentsAdmin(currentUser);
+    void loadPharmacyReferencesAdmin(currentUser);
     loadLabSupportAdmin(currentUser);
   } catch (error) {
     if (sequence !== loadSequence) return;
@@ -1016,6 +1018,7 @@ firebaseAuthActions.onAuthStateChanged(auth, (user) => {
     clearPharmacyOrdersAdmin();
     clearPharmacyReportAdmin();
     clearPharmacyIncidentsAdmin();
+    clearPharmacyReferencesAdmin();
     updateLoadingState(false);
   }
 });

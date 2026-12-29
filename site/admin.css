@@ -276,6 +276,13 @@ button { cursor: pointer; }
 .pharmacy-incident-form :is(input,select,textarea),.pharmacy-incident-update :is(select,textarea) { width: 100%; min-height: 42px; padding: .6rem .7rem; border: 1px solid #cbdcd5; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; font-weight: 400; }
 .pharmacy-incident-form textarea,.pharmacy-incident-update textarea { min-height: 74px; resize: vertical; }
 .pharmacy-incident-form :is(input,select,textarea):focus-visible,.pharmacy-incident-update :is(select,textarea):focus-visible { outline: 3px solid #62b89e; outline-offset: 2px; }
+.pharmacy-reference-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:1rem; }
+.pharmacy-reference-form label { display:grid; align-content:start; gap:.45rem; color:var(--ink); font-weight:650; }
+.pharmacy-reference-form input,.pharmacy-reference-form textarea { box-sizing:border-box; width:100%; min-height:42px; padding:.6rem .7rem; border:1px solid #cbdcd5; border-radius:8px; color:var(--ink); background:#fff; font:inherit; font-weight:400; }
+.pharmacy-reference-form textarea { min-height:180px; resize:vertical; font-size:.88rem; line-height:1.45; }
+.pharmacy-reference-form :is(input,textarea):focus-visible { outline:3px solid #62b89e; outline-offset:2px; }
+.pharmacy-reference-form__actions { grid-column:1/-1; display:flex; justify-content:flex-end; }
+@media (max-width:700px) { .pharmacy-reference-form { grid-template-columns:1fr; } .pharmacy-reference-form__actions { grid-column:auto; } }
 .pharmacy-incident-form__description,.pharmacy-incident-form__note { grid-column: 1 / -1; }
 .pharmacy-incident-form .button { justify-self: start; }
 .pharmacy-incident-card { display: grid; gap: .55rem; }
