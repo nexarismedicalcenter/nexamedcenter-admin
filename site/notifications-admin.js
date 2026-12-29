@@ -96,6 +96,7 @@ async function loadPage(reset = false) {
     cursor = "";
     totals = { totalCount: 0, readCount: 0, unreadCount: 0, typeCounts: {} };
     render();
+    empty.hidden = true;
     setMessage("");
   }
 
