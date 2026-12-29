@@ -311,6 +311,47 @@
         <div id="diagnostic-catalog-list" class="record-list" aria-live="polite"></div>
       </section>
 
+      <section id="diagnostic-incidents-admin-panel" class="panel section-panel" aria-labelledby="diagnostic-incidents-admin-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
+            <h2 id="diagnostic-incidents-admin-title">Incidents opérationnels</h2>
+            <p>Suivez les problèmes de service par catégorie et référence de commande. Cette file n’accepte ni nom de patient ni note clinique.</p>
+          </div>
+          <button id="diagnostic-incidents-reload" class="button button--secondary" type="button">Actualiser les incidents</button>
+        </div>
+        <form id="diagnostic-incidents-form" class="diagnostic-incidents-form">
+          <label for="diagnostic-incident-provider-type">Service</label>
+          <select id="diagnostic-incident-provider-type" name="providerType" required>
+            <option value="laboratory">Nexa - Lab</option>
+            <option value="imaging">Nexa - Imaging</option>
+          </select>
+          <label for="diagnostic-incident-category">Catégorie</label>
+          <select id="diagnostic-incident-category" name="category" required>
+            <option value="RESULT_UPLOAD">Dépôt d’un résultat</option>
+            <option value="ORDER_WORKFLOW">Parcours d’une commande</option>
+            <option value="OFFER_REVIEW">Revue d’une offre</option>
+            <option value="PARTNER_PROFILE">Profil partenaire</option>
+            <option value="SERVICE_AVAILABILITY">Disponibilité du service</option>
+            <option value="OTHER">Autre problème opérationnel</option>
+          </select>
+          <label for="diagnostic-incident-severity">Gravité</label>
+          <select id="diagnostic-incident-severity" name="severity" required>
+            <option value="LOW">Faible</option>
+            <option value="MEDIUM">Moyenne</option>
+            <option value="HIGH">Élevée</option>
+          </select>
+          <label for="diagnostic-incident-order-id">Référence NEXA de commande (facultatif)</label>
+          <input id="diagnostic-incident-order-id" name="relatedOrderId" type="text" maxlength="200" autocomplete="off">
+          <button id="diagnostic-incident-create" class="button button--primary" type="submit">Enregistrer un incident</button>
+        </form>
+        <p id="diagnostic-incidents-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="diagnostic-incidents-loading" class="loading" role="status" hidden>Chargement des incidents…</p>
+        <p id="diagnostic-incidents-empty" class="empty-state" hidden>Aucun incident dans cette file.</p>
+        <div id="diagnostic-incidents-list" class="record-list" aria-live="polite"></div>
+        <button id="diagnostic-incidents-more" class="button button--secondary" type="button" hidden>Charger les incidents suivants</button>
+      </section>
+
       <section id="diagnostic-settings-panel" class="panel section-panel" aria-labelledby="diagnostic-settings-title">
         <div class="section-heading">
           <div>

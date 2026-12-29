@@ -9,6 +9,7 @@ import { clearDiagnosticOffersAdmin, loadDiagnosticOffersAdmin } from "./diagnos
 import { clearDiagnosticSettingsAdmin, loadDiagnosticSettingsAdmin } from "./diagnostic-settings-admin.js";
 import { clearDiagnosticContractsAdmin, loadDiagnosticContractsAdmin } from "./diagnostic-contracts-admin.js";
 import { clearDiagnosticCatalogAdmin, loadDiagnosticCatalogAdmin } from "./diagnostic-catalog-admin.js";
+import { clearDiagnosticIncidentsAdmin, loadDiagnosticIncidentsAdmin } from "./diagnostic-incidents-admin.js";
 import { clearPharmacyAdmin, loadPharmacyAdmin } from "./pharmacy-admin.js";
 import { clearPharmacyOrdersAdmin, loadPharmacyOrdersAdmin } from "./pharmacy-orders-admin.js";
 import { clearPharmacyReportAdmin, loadPharmacyReportAdmin } from "./pharmacy-report-admin.js";
@@ -866,6 +867,7 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     void loadDiagnosticFinanceAdmin(currentUser);
     void loadDiagnosticOffersAdmin(currentUser);
     void loadDiagnosticCatalogAdmin(currentUser);
+    void loadDiagnosticIncidentsAdmin(currentUser);
     void loadDiagnosticSettingsAdmin(currentUser);
     void loadDiagnosticContractsAdmin(currentUser);
     void loadPharmacyAdmin(currentUser);
@@ -1007,6 +1009,7 @@ firebaseAuthActions.onAuthStateChanged(auth, (user) => {
     clearDiagnosticFinanceAdmin();
     clearDiagnosticOffersAdmin();
     clearDiagnosticCatalogAdmin();
+    clearDiagnosticIncidentsAdmin();
     clearDiagnosticSettingsAdmin();
     clearDiagnosticContractsAdmin();
     clearPharmacyAdmin();
