@@ -75,7 +75,7 @@ export async function requestNexaAdminFunction(user, functionName, method = "GET
   const queryString = new URLSearchParams();
   if (query !== undefined) {
     if (!query || typeof query !== "object" || Array.isArray(query) ||
-      Object.keys(query).some((key) => !["cursor", "applicationsCursor", "photosCursor", "type", "providerUid", "documentId", "ticketId", "resourceType", "resourceId", "from", "to", "export"].includes(key))) {
+      Object.keys(query).some((key) => !["cursor", "applicationsCursor", "photosCursor", "type", "providerUid", "documentId", "ticketId", "resourceType", "resourceId", "from", "to", "export", "patientUid", "bookingType", "status", "provider"].includes(key))) {
       throw new NexaAdminError("invalid-admin-query", "Les paramètres de cette demande ne sont pas valides.", 400);
     }
     if (query.cursor !== undefined) {
@@ -96,6 +96,30 @@ export async function requestNexaAdminFunction(user, functionName, method = "GET
         throw new NexaAdminError("invalid-admin-query", "La catégorie de comptes n’est pas valide.", 400);
       }
       queryString.set("type", query.type);
+    }
+    if (query.patientUid !== undefined) {
+      if (functionName !== "nexaAdminClinicalRecords" || typeof query.patientUid !== "string" || query.patientUid.length > 128 || (query.patientUid && !/^[A-Za-z0-9:_-]{1,128}$/.test(query.patientUid))) {
+        throw new NexaAdminError("invalid-admin-query", "Le numéro du patient recherché n’est pas valide.", 400);
+      }
+      queryString.set("patientUid", query.patientUid);
+    }
+    if (query.bookingType !== undefined) {
+      if (functionName !== "nexaAdminAgenda" || typeof query.bookingType !== "string" || !["", "teleconsultation", "doctor_proposed_appointment", "home_visit"].includes(query.bookingType)) {
+        throw new NexaAdminError("invalid-admin-query", "Le type de rendez-vous n’est pas valide.", 400);
+      }
+      queryString.set("bookingType", query.bookingType);
+    }
+    if (query.status !== undefined) {
+      if (!["nexaAdminAgenda", "nexaAdminPharmacyAlerts"].includes(functionName) || typeof query.status !== "string" || query.status.length > 48 || (query.status && !/^[A-Z0-9_]+$/i.test(query.status))) {
+        throw new NexaAdminError("invalid-admin-query", "L’état recherché n’est pas valide.", 400);
+      }
+      queryString.set("status", query.status);
+    }
+    if (query.provider !== undefined) {
+      if (functionName !== "nexaAdminAgenda" || typeof query.provider !== "string" || query.provider.length > 120 || /[\u0000-\u001f\u007f]/.test(query.provider)) {
+        throw new NexaAdminError("invalid-admin-query", "La recherche du professionnel n’est pas valide.", 400);
+      }
+      queryString.set("provider", query.provider);
     }
     if (query.providerUid !== undefined) {
       if (typeof query.providerUid !== "string" || !/^[A-Za-z0-9:_-]{1,128}$/.test(query.providerUid)) {
