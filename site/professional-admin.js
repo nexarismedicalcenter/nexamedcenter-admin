@@ -12,12 +12,23 @@ const photoEmpty = document.querySelector("#doctor-photo-empty");
 const photoMessageBox = document.querySelector("#doctor-photo-message");
 const moreApplicationsButton = document.querySelector("#doctor-application-more");
 const morePhotosButton = document.querySelector("#doctor-photo-more");
+const doctorPricingList = document.querySelector("#doctor-pricing-list");
+const doctorPricingCount = document.querySelector("#doctor-pricing-count");
+const doctorPricingLoading = document.querySelector("#doctor-pricing-loading");
+const doctorPricingEmpty = document.querySelector("#doctor-pricing-empty");
+const doctorPricingMessage = document.querySelector("#doctor-pricing-message");
+const doctorPricingReloadButton = document.querySelector("#doctor-pricing-reload");
+const doctorPricingMoreButton = document.querySelector("#doctor-pricing-more");
 let pendingApplications = [];
 let pendingPhotos = [];
+let verifiedDoctors = [];
 let applicationsNextCursor = null;
 let photosNextCursor = null;
+let doctorPricingNextCursor = null;
 let requestSequence = 0;
+let doctorPricingSequence = 0;
 let requestBusy = false;
+let doctorPricingBusy = false;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -38,6 +49,12 @@ function showPhotoMessage(message, isError = false) {
   photoMessageBox.classList.toggle("message--error", isError);
 }
 
+function showDoctorPricingMessage(message, isError = false) {
+  doctorPricingMessage.textContent = message || "";
+  doctorPricingMessage.hidden = !message;
+  doctorPricingMessage.classList.toggle("message--error", isError);
+}
+
 function safePhotoUrl(value) {
   if (typeof value !== "string") return "";
   try {
@@ -56,6 +73,127 @@ function formatDate(value) {
 
 function formatMoney(value) {
   return Number.isSafeInteger(value) ? `${new Intl.NumberFormat("fr-HT").format(value)} HTG` : "Tarif non précisé";
+}
+
+function renderDoctorPricingCard(doctor) {
+  const card = element("article", "record-card nursing-review-card");
+  const heading = element("div", "record-card__head");
+  const identity = element("div");
+  identity.append(
+    element("h3", "", doctor.name || "Médecin vérifié"),
+    element("p", "record-card__meta", doctor.specialty || "Spécialité non précisée"),
+    element("p", "record-card__meta", `Tarif actuel : ${formatMoney(doctor.indicativeFee)}`),
+    element("p", "record-card__meta", doctor.publiclyListed === true ? "Profil visible dans le répertoire public." : "Profil non publié dans le répertoire public."),
+  );
+  heading.append(identity);
+  card.append(heading);
+
+  const feeLabel = element("label", "", "Nouveau tarif pour les rendez-vous (HTG)");
+  const fee = document.createElement("input");
+  fee.type = "number";
+  fee.min = "1";
+  fee.max = "10000000";
+  fee.step = "1";
+  fee.inputMode = "numeric";
+  fee.value = Number.isSafeInteger(doctor.indicativeFee) ? String(doctor.indicativeFee) : "";
+  fee.setAttribute("aria-label", `Nouveau tarif de consultation pour ${doctor.name || "le médecin"}, en HTG`);
+  feeLabel.append(fee);
+
+  const confirmLabel = element("label", "confirm-row", "Je confirme ce tarif pour les nouveaux rendez-vous.");
+  const confirm = document.createElement("input");
+  confirm.type = "checkbox";
+  confirmLabel.prepend(confirm);
+
+  const actions = element("div", "form-actions");
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = "button button--primary";
+  save.textContent = "Enregistrer le tarif";
+  save.addEventListener("click", () => { void saveDoctorPricing(doctor, fee, confirm, save); });
+  actions.append(save);
+  card.append(feeLabel, confirmLabel, actions);
+  return card;
+}
+
+function renderDoctorPricing() {
+  doctorPricingCount.textContent = String(verifiedDoctors.length);
+  doctorPricingList.replaceChildren(...verifiedDoctors.map(renderDoctorPricingCard));
+  doctorPricingEmpty.hidden = verifiedDoctors.length > 0 || Boolean(doctorPricingNextCursor);
+  doctorPricingEmpty.textContent = doctorPricingNextCursor
+    ? "Aucun médecin vérifié sur cette page; chargez la suite."
+    : "Aucun médecin vérifié à afficher.";
+  doctorPricingMoreButton.hidden = !doctorPricingNextCursor;
+}
+
+async function loadDoctorPricing(user, { append = false } = {}) {
+  if (doctorPricingBusy) return;
+  doctorPricingBusy = true;
+  const sequence = ++doctorPricingSequence;
+  doctorPricingLoading.hidden = false;
+  doctorPricingEmpty.hidden = true;
+  doctorPricingReloadButton.disabled = true;
+  doctorPricingMoreButton.disabled = true;
+  try {
+    const result = await requestNexaAdminFunction(user, "nexaAdminDoctorPricing", "GET", undefined,
+      append && doctorPricingNextCursor ? { cursor: doctorPricingNextCursor } : undefined);
+    if (sequence !== doctorPricingSequence || auth.currentUser?.uid !== user.uid) return;
+    const page = Array.isArray(result.doctors) ? result.doctors : [];
+    verifiedDoctors = append ? [...verifiedDoctors, ...page] : page;
+    doctorPricingNextCursor = result.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor
+      ? result.nextCursor
+      : null;
+    renderDoctorPricing();
+  } catch (error) {
+    if (sequence !== doctorPricingSequence) return;
+    if (!append) {
+      verifiedDoctors = [];
+      doctorPricingNextCursor = null;
+      renderDoctorPricing();
+    }
+    showDoctorPricingMessage(error instanceof NexaAdminError ? error.message : "Les tarifs médecins ne sont pas accessibles.", true);
+  } finally {
+    if (sequence === doctorPricingSequence) {
+      doctorPricingBusy = false;
+      doctorPricingLoading.hidden = true;
+      doctorPricingReloadButton.disabled = false;
+      doctorPricingMoreButton.disabled = false;
+    }
+  }
+}
+
+async function saveDoctorPricing(doctor, fee, confirm, button) {
+  showDoctorPricingMessage("");
+  const nextFee = Number(fee.value);
+  if (!confirm.checked) {
+    showDoctorPricingMessage("Confirmez le tarif avant de l’enregistrer.", true);
+    confirm.focus();
+    return;
+  }
+  if (!Number.isSafeInteger(nextFee) || nextFee < 1 || nextFee > 10_000_000) {
+    showDoctorPricingMessage("Saisissez un tarif entier entre 1 et 10 000 000 HTG.", true);
+    fee.focus();
+    return;
+  }
+  const user = auth.currentUser;
+  if (!user) return;
+  button.disabled = true;
+  try {
+    const result = await requestNexaAdminFunction(user, "nexaAdminDoctorPricing", "POST", {
+      uid: doctor.uid,
+      expectedIndicativeFee: Number.isSafeInteger(doctor.indicativeFee) ? doctor.indicativeFee : null,
+      indicativeFee: nextFee,
+      confirmed: true,
+    });
+    await loadDoctorPricing(user);
+    showDoctorPricingMessage(result.changed === false
+      ? "Ce tarif est déjà enregistré."
+      : "Tarif mis à jour. Le médecin a été informé; les nouveaux rendez-vous utiliseront ce montant.");
+  } catch (error) {
+    showDoctorPricingMessage(error instanceof NexaAdminError ? error.message : "La mise à jour du tarif n’a pas abouti.", true);
+    if (error instanceof NexaAdminError && error.status === 409) await loadDoctorPricing(user);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function renderApplication(application) {
@@ -306,30 +444,44 @@ export function loadDoctorAdmin(user) {
   if (user) {
     photoLoading.hidden = false;
     void loadApplications(user);
+    void loadDoctorPricing(user);
   }
 }
 
 export function clearDoctorAdmin() {
   requestSequence += 1;
+  doctorPricingSequence += 1;
   pendingApplications = [];
   pendingPhotos = [];
+  verifiedDoctors = [];
   applicationsNextCursor = null;
   photosNextCursor = null;
+  doctorPricingNextCursor = null;
   requestBusy = false;
+  doctorPricingBusy = false;
   list.replaceChildren();
   photoList.replaceChildren();
+  doctorPricingList.replaceChildren();
   count.textContent = "0";
   photoCount.textContent = "0";
+  doctorPricingCount.textContent = "0";
   loading.hidden = true;
   photoLoading.hidden = true;
+  doctorPricingLoading.hidden = true;
   empty.hidden = false;
   photoEmpty.hidden = false;
+  doctorPricingEmpty.hidden = false;
+  doctorPricingEmpty.textContent = "Aucun médecin vérifié à afficher.";
   moreApplicationsButton.hidden = true;
   morePhotosButton.hidden = true;
+  doctorPricingMoreButton.hidden = true;
   moreApplicationsButton.disabled = false;
   morePhotosButton.disabled = false;
+  doctorPricingReloadButton.disabled = false;
+  doctorPricingMoreButton.disabled = false;
   showMessage("");
   showPhotoMessage("");
+  showDoctorPricingMessage("");
 }
 
 moreApplicationsButton.addEventListener("click", () => {
@@ -340,4 +492,14 @@ moreApplicationsButton.addEventListener("click", () => {
 morePhotosButton.addEventListener("click", () => {
   const user = auth.currentUser;
   if (user) void loadApplications(user, { appendPhotos: true });
+});
+
+doctorPricingReloadButton.addEventListener("click", () => {
+  const user = auth.currentUser;
+  if (user) void loadDoctorPricing(user);
+});
+
+doctorPricingMoreButton.addEventListener("click", () => {
+  const user = auth.currentUser;
+  if (user) void loadDoctorPricing(user, { append: true });
 });
