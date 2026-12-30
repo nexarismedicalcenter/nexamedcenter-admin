@@ -15,6 +15,7 @@ const periodForm = document.querySelector("#payment-admin-period");
 const fromInput = document.querySelector("#payment-admin-from");
 const toInput = document.querySelector("#payment-admin-to");
 const periodSubmitButton = periodForm.querySelector("button[type='submit']");
+const exportButtonLabel = exportButton.textContent;
 
 let activeUser = null;
 let nextCursor = null;
@@ -22,6 +23,7 @@ let loadSequence = 0;
 let isLoading = false;
 let payments = [];
 let activePeriod = null;
+let isExporting = false;
 
 const typeLabels = {
   appointment: "Rendez-vous",
@@ -120,22 +122,22 @@ function renderSummary() {
   summaryCount.textContent = String(payments.length);
   summaryTotal.textContent = formatMoney(totalAmount);
   summaryPaid.textContent = formatMoney(paidAmount);
-  exportButton.disabled = payments.length === 0;
+  exportButton.disabled = payments.length === 0 || isLoading || isExporting;
 }
 
 function updateList() {
   list.replaceChildren(...payments.map(renderPayment));
   empty.hidden = payments.length > 0;
   moreButton.hidden = !nextCursor;
-  moreButton.disabled = !nextCursor || isLoading;
+  moreButton.disabled = !nextCursor || isLoading || isExporting;
   renderSummary();
 }
 
-function exportLoadedPayments() {
-  if (!payments.length) return;
+function downloadPaymentsCsv(paymentRows, period) {
+  if (!paymentRows.length) return;
   const rows = [
     ["Référence paiement", "Type de service", "Référence ressource", "Statut", "Mode", "Montant total", "Montant service", "Frais transaction", "Devise", "Date"],
-    ...payments.map((payment) => [
+    ...paymentRows.map((payment) => [
       payment.paymentRef,
       typeLabels[payment.resourceType] || payment.resourceType,
       payment.resourceId,
@@ -152,13 +154,73 @@ function exportLoadedPayments() {
   const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = "nexaris-paiements.csv";
+  anchor.download = `nexaris-paiements-${period.from}-${period.to}.csv`;
   anchor.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+async function exportPaymentPeriod() {
+  const user = activeUser;
+  const period = activePeriod;
+  const sequence = loadSequence;
+  if (!user || !period || isLoading || isExporting || !payments.length) return;
+
+  isExporting = true;
+  exportButton.textContent = "Préparation de l’export…";
+  moreButton.disabled = true;
+  reloadButton.disabled = true;
+  periodSubmitButton.disabled = true;
+  fromInput.disabled = true;
+  toInput.disabled = true;
+  renderSummary();
+
+  try {
+    const exportedPayments = [];
+    let cursor = "";
+    for (let pageNumber = 0; pageNumber < 10; pageNumber += 1) {
+      if (sequence !== loadSequence || activeUser !== user) return;
+      const query = { ...period, export: "1", ...(cursor ? { cursor } : {}) };
+      const payload = await requestNexaAdminFunction(user, "nexaAdminPayments", "GET", undefined, query);
+      if (sequence !== loadSequence || activeUser !== user) return;
+
+      const page = Array.isArray(payload.payments) ? payload.payments : [];
+      exportedPayments.push(...page);
+      setMessage(`Préparation de l’export : ${exportedPayments.length} paiements…`);
+      const pageCursor = typeof payload.nextCursor === "string" ? payload.nextCursor : "";
+      if (!pageCursor) {
+        if (!exportedPayments.length) {
+          setMessage("Aucun paiement dans la période choisie.");
+          return;
+        }
+        downloadPaymentsCsv(exportedPayments, period);
+        setMessage(`${exportedPayments.length} paiements exportés du ${period.from} au ${period.to}.`);
+        return;
+      }
+      cursor = pageCursor;
+    }
+
+    throw new NexaAdminError("payment-export-too-large", "La période dépasse 5 000 paiements. Réduisez la période puis relancez l’export.", 413);
+  } catch (error) {
+    if (sequence === loadSequence && activeUser === user) {
+      setMessage(error instanceof NexaAdminError ? error.message : "L’export des paiements n’a pas pu être préparé.", true);
+    }
+  } finally {
+    if (sequence === loadSequence && activeUser === user) {
+      isExporting = false;
+      exportButton.textContent = exportButtonLabel;
+      fromInput.disabled = false;
+      toInput.disabled = false;
+      reloadButton.disabled = false;
+      periodSubmitButton.disabled = false;
+      moreButton.disabled = !nextCursor;
+      renderSummary();
+    }
+  }
+}
+
 export async function loadPaymentsAdmin(user, { reset = false } = {}) {
   if (!user) return;
+  if (isExporting) return;
   if (reset) {
     initializePaymentPeriod();
     try {
@@ -184,6 +246,9 @@ export async function loadPaymentsAdmin(user, { reset = false } = {}) {
   moreButton.disabled = true;
   reloadButton.disabled = true;
   periodSubmitButton.disabled = true;
+  fromInput.disabled = true;
+  toInput.disabled = true;
+  renderSummary();
   try {
     const query = { ...activePeriod, ...(cursor ? { cursor } : {}) };
     const payload = await requestNexaAdminFunction(
@@ -211,6 +276,9 @@ export async function loadPaymentsAdmin(user, { reset = false } = {}) {
       moreButton.disabled = !nextCursor;
       reloadButton.disabled = false;
       periodSubmitButton.disabled = false;
+      fromInput.disabled = false;
+      toInput.disabled = false;
+      renderSummary();
     }
   }
 }
@@ -221,6 +289,7 @@ export function clearPaymentsAdmin() {
   activePeriod = null;
   nextCursor = null;
   isLoading = false;
+  isExporting = false;
   payments = [];
   list.replaceChildren();
   count.textContent = "0";
@@ -234,6 +303,9 @@ export function clearPaymentsAdmin() {
   moreButton.disabled = false;
   reloadButton.disabled = false;
   periodSubmitButton.disabled = false;
+  fromInput.disabled = false;
+  toInput.disabled = false;
+  exportButton.textContent = exportButtonLabel;
   exportButton.disabled = true;
   setMessage("");
 }
@@ -251,4 +323,4 @@ reloadButton.addEventListener("click", () => {
   if (activeUser) void loadPaymentsAdmin(activeUser, { reset: true });
 });
 
-exportButton.addEventListener("click", exportLoadedPayments);
+exportButton.addEventListener("click", () => { void exportPaymentPeriod(); });
