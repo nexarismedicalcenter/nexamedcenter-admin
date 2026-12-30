@@ -75,7 +75,7 @@ export async function requestNexaAdminFunction(user, functionName, method = "GET
   const queryString = new URLSearchParams();
   if (query !== undefined) {
     if (!query || typeof query !== "object" || Array.isArray(query) ||
-      Object.keys(query).some((key) => !["cursor", "applicationsCursor", "photosCursor", "type", "providerUid", "documentId", "ticketId", "resourceType", "resourceId", "from", "to"].includes(key))) {
+      Object.keys(query).some((key) => !["cursor", "applicationsCursor", "photosCursor", "type", "providerUid", "documentId", "ticketId", "resourceType", "resourceId", "from", "to", "export"].includes(key))) {
       throw new NexaAdminError("invalid-admin-query", "Les paramètres de cette demande ne sont pas valides.", 400);
     }
     if (query.cursor !== undefined) {
@@ -127,13 +127,24 @@ export async function requestNexaAdminFunction(user, functionName, method = "GET
       }
       queryString.set("resourceId", query.resourceId);
     }
+    if (query.export !== undefined) {
+      if (functionName !== "nexaAdminPayments" || query.export !== "1") {
+        throw new NexaAdminError("invalid-admin-query", "Le mode d’export n’est pas valide.", 400);
+      }
+      queryString.set("export", query.export);
+    }
     for (const key of ["from", "to"]) {
       if (query[key] === undefined) continue;
       const value = query[key];
+      const dateOnlyTimestamp = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? Date.parse(`${value}T00:00:00.000Z`)
+        : NaN;
+      const validDateOnly = Number.isFinite(dateOnlyTimestamp) && new Date(dateOnlyTimestamp).toISOString().slice(0, 10) === value;
       const timestamp = typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)
         ? Date.parse(value)
         : NaN;
-      if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString() !== value) {
+      const validTimestamp = Number.isFinite(timestamp) && new Date(timestamp).toISOString() === value;
+      if (!validDateOnly && !validTimestamp) {
         throw new NexaAdminError("invalid-admin-query", "La période du rapport n’est pas valide.", 400);
       }
       queryString.set(key, value);
