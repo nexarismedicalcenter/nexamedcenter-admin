@@ -126,6 +126,33 @@
         <p class="section-note">Les changements concernent les nouveaux paiements; les paiements déjà créés gardent le montant enregistré. Les nouveaux paiements infirmiers utilisent la politique de frais soins infirmiers, distincte des commissions professionnelles.</p>
       </section>
 
+      <section class="panel section-panel" aria-labelledby="prescription-validity-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Réglage clinique</p>
+            <h2 id="prescription-validity-title">Validité des e-prescriptions</h2>
+            <p>Définissez le nombre de jours pendant lesquels une ordonnance validée peut être utilisée.</p>
+          </div>
+        </div>
+        <p id="prescription-validity-message" class="message" role="status" aria-live="polite" hidden></p>
+        <p id="prescription-validity-loading" class="loading" role="status">Chargement de la durée de validité…</p>
+        <div class="transaction-fee-settings">
+          <fieldset class="transaction-fee-card">
+            <legend>Durée globale</legend>
+            <div class="transaction-fee-fields">
+              <label for="prescription-validity-days">
+                <span>Nombre de jours pleins (24 heures chacun, à compter de la validation)</span>
+                <input id="prescription-validity-days" type="number" min="1" max="3650" step="1" inputmode="numeric" required>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="nursing-settings-actions">
+          <button id="save-prescription-validity" class="button button--primary" type="button" disabled>Enregistrer la durée</button>
+        </div>
+        <p class="section-note">La durée est figée lors de la validation ou de la correction. Une modification ultérieure ne change pas les échéances des ordonnances déjà validées. Tant qu’aucune durée n’est enregistrée, la validation et la correction sont bloquées.</p>
+      </section>
+
       <section class="panel section-panel" aria-labelledby="professional-commission-title">
         <div class="section-heading">
           <div>

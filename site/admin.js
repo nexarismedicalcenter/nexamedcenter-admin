@@ -28,6 +28,7 @@ import { clearOverviewAdmin, loadOverviewAdmin } from "./overview-admin.js";
 import { clearAccountsAdmin, loadAccountsAdmin } from "./accounts-admin.js";
 import { clearLabSupportAdmin, loadLabSupportAdmin } from "./lab-support-admin.js";
 import { clearProfessionalCommissionAdmin, loadProfessionalCommissionAdmin } from "./commission-admin.js";
+import { clearPrescriptionValidityAdmin, loadPrescriptionValidityAdmin } from "./prescription-validity-admin.js";
 
 const loginPanel = document.querySelector("#login-panel");
 const dashboardPanel = document.querySelector("#dashboard-panel");
@@ -889,6 +890,7 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     if (!wasDashboardVisible) dashboardHeading.focus({ preventScroll: true });
     if (access.scope === "PHARMACY") {
       clearClinicalRecordsAdmin();
+      clearPrescriptionValidityAdmin();
       setDashboardMessage("Accès limité aux opérations pharmacie NEXARIS.");
       void loadPharmacyAdmin(currentUser);
       void loadPharmacyOrdersAdmin(currentUser, { allowPartialRefunds: false });
@@ -912,6 +914,7 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     renderAlerts(alerts);
     void loadTransactionFeeSettings();
     void loadProfessionalCommissionAdmin(currentUser);
+    void loadPrescriptionValidityAdmin(currentUser);
     void loadAppointmentsAdmin(currentUser, { reset: true });
     void loadAgendaAdmin(currentUser);
     void loadPaymentsAdmin(currentUser, { reset: true });
@@ -1071,6 +1074,7 @@ firebaseAuthActions.onAuthStateChanged(auth, (user) => {
     saveTransactionFeesButton.disabled = true;
     setTransactionFeeMessage("");
     clearProfessionalCommissionAdmin();
+    clearPrescriptionValidityAdmin();
     clearNursingAdmin();
     clearDoctorAdmin();
     clearPartnerAdmin();
