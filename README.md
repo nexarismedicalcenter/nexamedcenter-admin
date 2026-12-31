@@ -61,7 +61,7 @@ Le dashboard médical est déplacé dans le dépôt indépendant `nexarismedical
 
 Les choix métier actuellement appliqués sont : aucun calcul ni versement de commission aux médecins/infirmiers tant que le taux, l’assiette et le calendrier ne sont pas approuvés; aucun frais de commission sur pharmacie, laboratoire ou imagerie; tous les remboursements vers le Wallet NEXA, plafonnés au prix du service et hors frais de transaction; l’ordonnance reste sous l’autorité du médecin. Les retours pharmacie restent en quarantaine. Les réglages de tarifs de livraison existent, mais la livraison est fermée par défaut et aucune affectation de chauffeur n’est activée tant que le modèle de livraison et la preuve de remise ne sont pas définis.
 
-Les panneaux de revue des comptes rendus signés de visites à domicile et de soins infirmiers restent masqués en attendant une politique NEXARIS approuvée sur le consentement et la conservation. La vue pharmacie par patient est une synthèse minimisée sans contenu médical ni détail des commandes; les comptes patients et rapports pharmacie restent limités pour protéger les données. La connexion réelle avec un compte Admin NEXARIS et les actions authentifiées sur des données de production restent à valider.
+Les panneaux de revue des comptes rendus signés de visites à domicile et de soins infirmiers restent masqués en attendant une politique NEXARIS approuvée sur le consentement et la conservation. Le backend refuse aussi leurs lectures et décisions avec HTTP 503 tant que le verrou `NEXA_SIGNED_VISIT_REPORT_ADMIN_REVIEW_ENABLED` n’est pas explicitement activé. La vue pharmacie par patient est une synthèse minimisée sans contenu médical ni détail des commandes; les comptes patients et rapports pharmacie restent limités pour protéger les données. La connexion réelle avec un compte Admin NEXARIS et les actions authentifiées sur des données de production restent à valider.
 
 ## Publication et état opérationnel
 
@@ -73,9 +73,9 @@ La migration est publiée mais la validation fonctionnelle authentifiée reste o
 
 Après une décision sur une candidature, le backend écrit un événement idempotent et générique dans `userNotifications`. Le candidat peut consulter cette notification dans l’espace patient puis relire le statut et le motif d’un refus sur la page de candidature. Cette tranche n’envoie ni e-mail ni push.
 
-Le code conserve la file des visites à domicile `ADMIN_REVIEW_REQUIRED` via `nexaAdminHomeVisitMissions`, mais cette fonction n’est pas déployée et son panneau est masqué. Le dashboard affiche un avis de politique, sans lancer de requête. L’activation attend la politique NEXARIS approuvée sur le consentement et la conservation des comptes rendus signés.
+Le code conserve la file des visites à domicile `ADMIN_REVIEW_REQUIRED` via `nexaAdminHomeVisitMissions`. La fonction est déployée, mais son verrou serveur reste fermé : elle renvoie HTTP 503 avant de lire les comptes rendus ou d’exécuter une décision. Son panneau est masqué et le dashboard affiche un avis de politique sans lancer de requête. L’activation attend la politique NEXARIS approuvée sur le consentement et la conservation des comptes rendus signés.
 
-Pour les prestations infirmières, le code conserve la file `nexaNursingAdminVisitReview`, mais cette fonction n’est pas déployée et son panneau est masqué. Elle attend la même politique de consentement et de conservation. Aucun compte ni remboursement de production n’a été consulté ou modifié.
+Pour les prestations infirmières, la file `nexaNursingAdminVisitReview` est également déployée avec le verrou serveur fermé; elle renvoie HTTP 503 avant toute lecture ou décision. Son panneau reste masqué jusqu’à la même approbation de politique. Aucun compte patient ni remboursement de production n’a été consulté ou modifié pour cette mise à jour.
 
 ## Photo des profils infirmiers
 
