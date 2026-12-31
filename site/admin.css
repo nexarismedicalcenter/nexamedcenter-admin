@@ -463,3 +463,21 @@ button { cursor: pointer; }
 .document-print-delivery-form > label:nth-child(2),.document-print-delivery-form > label:nth-child(3),.document-print-delivery-form > .button,.document-print-delivery-form > .message { grid-column:1/-1; }
 .document-print-type-fields :is(input,select):focus-visible,.document-print-delivery-form :is(input,select,textarea):focus-visible,.document-print-reject-form textarea:focus-visible { outline:3px solid #62b89e; outline-offset:2px; }
 @media(max-width:720px) { .document-print-type-list,.document-print-type-fields,.document-print-delivery-form { grid-template-columns:1fr; } .document-print-delivery-form > label,.document-print-delivery-form > .button,.document-print-delivery-form > .message { grid-column:auto; } }
+
+.clinical-record-detail__toggle { margin-top:.55rem; }
+.clinical-record-detail-panel { margin-top:.8rem; padding:1rem; border:1px solid #dbe8e2; border-radius:10px; background:#f8fbf9; }
+.clinical-record-detail { display:grid; gap:1rem; }
+.clinical-record-detail__meta,.clinical-record-detail__vitals { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.55rem .8rem; margin:0; }
+.clinical-record-detail__meta > div,.clinical-record-detail__vitals > div { min-width:0; padding:.6rem .7rem; border-radius:8px; background:#fff; }
+.clinical-record-detail__meta dt,.clinical-record-detail__vitals dt { color:#527066; font-size:.72rem; font-weight:750; }
+.clinical-record-detail__meta dd,.clinical-record-detail__vitals dd { margin:.18rem 0 0; overflow-wrap:anywhere; color:var(--ink); font-size:.86rem; }
+.clinical-record-detail__block,.clinical-record-detail__signature { min-width:0; padding:.8rem; border:1px solid #dbe8e2; border-radius:9px; background:#fff; }
+.clinical-record-detail__block h4,.clinical-record-detail__signature h4 { margin:0 0 .45rem; color:var(--brand-strong); font-size:.9rem; }
+.clinical-record-detail__block p,.clinical-record-detail__signature p,.clinical-record-detail__medications p { margin:.2rem 0 0; color:var(--ink); line-height:1.55; overflow-wrap:anywhere; white-space:pre-wrap; }
+.clinical-record-detail__list,.clinical-record-detail__medications { display:grid; gap:.45rem; margin:0; padding-left:1.2rem; }
+.clinical-record-detail__medications li { padding:.45rem .2rem; }
+.clinical-record-detail__medications strong { color:var(--ink); }
+.clinical-record-detail__addendum { margin-top:.65rem; padding:.65rem; border-left:3px solid #62b89e; background:#f8fbf9; }
+.clinical-record-detail__addendum > p { color:#527066; font-size:.8rem; }
+.clinical-record-detail__addendum .clinical-record-detail__block { margin-top:.45rem; padding:.55rem; }
+.clinical-record-detail__toggle:focus-visible { outline:3px solid #62b89e; outline-offset:2px; }
