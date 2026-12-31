@@ -31,6 +31,93 @@ function readable(value) {
   return String(value || "—").replaceAll("_", " ").toLocaleLowerCase("fr-HT");
 }
 
+function formatMoney(value) {
+  const amount = Number(value);
+  return Number.isSafeInteger(amount) && amount >= 0
+    ? `${new Intl.NumberFormat("fr-HT", { maximumFractionDigits: 0 }).format(amount)} HTG`
+    : "Montant indisponible";
+}
+
+function renderPharmacyPatientSummary(account) {
+  const section = document.createElement("section");
+  section.className = "partner-report";
+  section.setAttribute("aria-label", "Résumé des commandes pharmacie du patient");
+  const panelId = `pharmacy-patient-summary-${account.uid}`;
+  const button = textElement("button", "button button--secondary", "Afficher le résumé pharmacie");
+  button.type = "button";
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-controls", panelId);
+  const panel = document.createElement("div");
+  panel.id = panelId;
+  panel.hidden = true;
+  const message = textElement("p", "section-note", "");
+  message.setAttribute("role", "status");
+  message.setAttribute("aria-live", "polite");
+  const metrics = document.createElement("div");
+  metrics.className = "partner-report__grid";
+  const note = textElement("p", "section-note", "Montants des services hors frais de transaction. Aucune ligne de médicament, ordonnance, adresse ou commande individuelle n’est affichée.");
+  let loaded = false;
+  let loading = false;
+
+  button.addEventListener("click", async () => {
+    if (!panel.hidden) {
+      panel.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      button.textContent = "Afficher le résumé pharmacie";
+      return;
+    }
+    panel.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    if (loaded || loading) return;
+    const user = activeUser;
+    if (!user) return;
+
+    loading = true;
+    button.disabled = true;
+    button.textContent = "Chargement du résumé…";
+    message.classList.remove("message--error");
+    message.textContent = "Calcul de la synthèse des commandes et remboursements…";
+    metrics.replaceChildren();
+    try {
+      const payload = await requestNexaAdminFunction(user, "nexaAdminPharmacyPatientSummary", "GET", undefined, { patientUid: account.uid });
+      if (activeUser !== user || !section.isConnected) return;
+      const summary = payload.summary;
+      if (!summary || !Number.isSafeInteger(summary.orderCount) || !Number.isSafeInteger(summary.totalSpent) || !Number.isSafeInteger(summary.refundedAmount)) {
+        throw new Error("La synthèse pharmacie reçue est incomplète.");
+      }
+      const values = [
+        ["Commandes", new Intl.NumberFormat("fr-HT").format(summary.orderCount)],
+        ["Services payés avant remboursements", formatMoney(summary.totalSpent)],
+        ["Remboursé au Wallet NEXA", formatMoney(summary.refundedAmount)],
+        ["Dernière commande", summary.lastOrderAt ? formatDate(summary.lastOrderAt) : "Aucune commande"],
+      ];
+      metrics.replaceChildren(...values.map(([label, value]) => {
+        const item = document.createElement("article");
+        item.className = "partner-report__metric";
+        item.append(textElement("span", "", label), textElement("strong", "", value));
+        return item;
+      }));
+      message.textContent = summary.orderCount ? "Synthèse calculée pour les commandes pharmacie NEXA de ce compte." : "Aucune commande pharmacie NEXA pour ce compte.";
+      loaded = true;
+    } catch (error) {
+      if (activeUser !== user || !section.isConnected) return;
+      message.textContent = error instanceof NexaAdminError ? error.message : "Le résumé des commandes pharmacie n’est pas accessible.";
+      message.classList.add("message--error");
+      metrics.replaceChildren();
+    } finally {
+      loading = false;
+      if (activeUser === user && section.isConnected) {
+        button.disabled = false;
+        button.textContent = "Actualiser le résumé pharmacie";
+      }
+    }
+  });
+
+  panel.append(message, metrics, note);
+  section.append(button, panel);
+  return section;
+}
+
 function renderPartnerReport(report, target) {
   const metrics = [
     ["Commandes affectées", report.ordersAssigned],
@@ -93,6 +180,7 @@ function renderAccount(account) {
       textElement("p", "record-card__meta", "E-mail : " + (account.email || "non renseigné") + " · Téléphone : " + (account.phone || "non renseigné")),
       textElement("p", "record-card__meta", "Profil : " + (account.profileComplete ? "complet" : "à compléter") + " · Créé le : " + formatDate(account.createdAt)),
     );
+    card.append(renderPharmacyPatientSummary(account));
   } else {
     const location = [account.commune, account.department].filter(Boolean).join(", ") || "Zone non renseignée";
     card.append(

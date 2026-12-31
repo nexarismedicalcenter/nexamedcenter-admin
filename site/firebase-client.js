@@ -98,7 +98,7 @@ export async function requestNexaAdminFunction(user, functionName, method = "GET
       queryString.set("type", query.type);
     }
     if (query.patientUid !== undefined) {
-      if (functionName !== "nexaAdminClinicalRecords" || typeof query.patientUid !== "string" || query.patientUid.length > 128 || (query.patientUid && !/^[A-Za-z0-9:_-]{1,128}$/.test(query.patientUid))) {
+      if (!["nexaAdminClinicalRecords", "nexaAdminPharmacyPatientSummary"].includes(functionName) || typeof query.patientUid !== "string" || query.patientUid.length > 128 || (query.patientUid && !/^[A-Za-z0-9:_-]{1,128}$/.test(query.patientUid))) {
         throw new NexaAdminError("invalid-admin-query", "Le numéro du patient recherché n’est pas valide.", 400);
       }
       queryString.set("patientUid", query.patientUid);
