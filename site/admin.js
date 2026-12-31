@@ -29,6 +29,7 @@ import { clearAccountsAdmin, loadAccountsAdmin } from "./accounts-admin.js";
 import { clearLabSupportAdmin, loadLabSupportAdmin } from "./lab-support-admin.js";
 import { clearProfessionalCommissionAdmin, loadProfessionalCommissionAdmin } from "./commission-admin.js";
 import { clearPrescriptionValidityAdmin, loadPrescriptionValidityAdmin } from "./prescription-validity-admin.js";
+import { clearDocumentPrintAdmin, loadDocumentPrintAdmin } from "./document-print-admin.js";
 
 const loginPanel = document.querySelector("#login-panel");
 const dashboardPanel = document.querySelector("#dashboard-panel");
@@ -100,6 +101,7 @@ const resourceNames = {
   "pharmacy-order": "Commande pharmacie",
   "laboratory-order": "Commande laboratoire",
   "imaging-order": "Commande imagerie",
+  "document-print-order": "Impression de document médical",
 };
 
 function formatMoney(value, currency = "HTG") {
@@ -375,8 +377,8 @@ function renderWalletRefund(refund) {
     : "le prix du service";
   const unacceptedTeleconsultation = refund.reason === "Téléconsultation payée non acceptée · examen NEXA requis";
   const warning = textElement("p", "record-card__warning", unacceptedTeleconsultation
-    ? `Ce dossier attend votre examen. Si vous validez le remboursement, le bouton créditera ${refundScope} au Wallet NEXA; les frais restent à NEXARIS. Le crédit est idempotent et indisponible si le patient a demandé des espèces.`
-    : `Le crédit Wallet porte sur ${refundScope} seulement. Il est idempotent et ne peut pas être effectué si le patient a demandé un remboursement en espèces.`);
+    ? `Ce dossier attend votre examen. Si vous validez le remboursement, le bouton créditera ${refundScope} au Wallet NEXA; les frais restent à NEXARIS.`
+    : `Le crédit Wallet porte sur ${refundScope} seulement. Les remboursements NEXARIS sont crédités au Wallet.`);
   const form = document.createElement("div");
   form.className = "alert-form";
   const confirmLabel = document.createElement("label");
@@ -423,31 +425,6 @@ async function saveAlertReview(alert, note, button) {
   }
 }
 
-async function resolveManualRefund(alert, mode, reference, note, confirm, button) {
-  setDashboardMessage("");
-  if (!mode.value || !note.value.trim() || !reference.value.trim() || !confirm.checked) {
-    setDashboardMessage("Choisissez le mode, ajoutez une note financière et la référence du remboursement, puis confirmez que l’opération externe est déjà terminée.", true);
-    return;
-  }
-  button.disabled = true;
-  button.textContent = "Clôture en cours…";
-  try {
-    await requestNexaAdminFunction(currentUser, "nexaAdminPaymentSettlementAlerts", "POST", {
-      alertId: alert.alertId,
-      note: note.value.trim(),
-      resolve: true,
-      refundMethod: mode.value,
-      refundReference: reference.value.trim(),
-    });
-    setDashboardMessage("Le remboursement déjà effectué a été enregistré et l’incident clôturé.");
-    await loadDashboard({ preserveMessage: true });
-  } catch (error) {
-    setDashboardMessage(apiErrorMessage(error), true);
-    button.disabled = false;
-    button.textContent = "Enregistrer le remboursement déjà effectué";
-  }
-}
-
 function renderSettlementAlert(alert) {
   const card = document.createElement("article");
   card.className = "record-card";
@@ -458,53 +435,6 @@ function renderSettlementAlert(alert) {
   note.setAttribute("aria-label", "Note de suivi pour l’incident " + alert.alertId);
   note.placeholder = "Note de suivi financier seulement (aucune donnée de santé)";
   note.setAttribute("aria-label", "Note de suivi financier seulement, sans donnée de santé, pour l’incident " + alert.alertId);
-  const modeLabel = document.createElement("label");
-  modeLabel.append(textElement("span", "", "Type de remboursement déjà effectué"));
-  const mode = document.createElement("select");
-  mode.setAttribute("aria-label", "Type de remboursement manuel");
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Choisir après avoir effectué le remboursement";
-  mode.append(placeholder);
-  const moncash = document.createElement("option");
-  moncash.value = "MONCASH_EXTERNAL";
-  moncash.textContent = "MonCash déjà remboursé manuellement";
-  moncash.disabled = alert.requestedRefundMethod === "CASH_MANUAL";
-  mode.append(moncash);
-  const cash = document.createElement("option");
-  cash.value = "CASH_MANUAL";
-  cash.textContent = "Espèces déjà remises manuellement";
-  cash.disabled = alert.requestedRefundMethod !== "CASH_MANUAL";
-  mode.append(cash);
-  modeLabel.append(mode);
-
-  const referenceLabel = document.createElement("label");
-  referenceLabel.append(textElement("span", "", "Référence ou numéro de reçu"));
-  const reference = document.createElement("input");
-  reference.maxLength = 120;
-  reference.autocomplete = "off";
-  referenceLabel.append(reference);
-
-  const confirmLabel = document.createElement("label");
-  confirmLabel.className = "confirm-row";
-  const confirm = document.createElement("input");
-  confirm.type = "checkbox";
-  const confirmText = document.createElement("span");
-  confirmLabel.append(confirm, confirmText);
-  confirmLabel.hidden = true;
-
-  mode.addEventListener("change", () => {
-    const isCash = mode.value === "CASH_MANUAL";
-    const selected = Boolean(mode.value);
-    confirmLabel.hidden = !selected;
-    reference.required = selected;
-    confirmText.textContent = isCash
-      ? "Je confirme que " + formatMoney(alert.amount, alert.currency || "HTG") + " ont déjà été remis au patient en espèces."
-      : "Je confirme que le remboursement MonCash a déjà été effectué et qu’il ne s’agit pas d’une nouvelle tentative.";
-    referenceLabel.querySelector("span").textContent = isCash ? "Numéro du reçu de remise en espèces" : "Référence MonCash du remboursement";
-    confirm.checked = false;
-  });
-
   const actions = document.createElement("div");
   actions.className = "form-actions";
   const reviewButton = document.createElement("button");
@@ -512,26 +442,14 @@ function renderSettlementAlert(alert) {
   reviewButton.className = "button button--secondary";
   reviewButton.textContent = "Enregistrer le suivi";
   reviewButton.addEventListener("click", () => { void saveAlertReview(alert, note, reviewButton); });
-  const resolveButton = document.createElement("button");
-  resolveButton.type = "button";
-  resolveButton.className = "button button--danger";
-  resolveButton.textContent = "Enregistrer le remboursement déjà effectué";
-  resolveButton.addEventListener("click", () => { void resolveManualRefund(alert, mode, reference, note, confirm, resolveButton); });
-  actions.append(reviewButton, resolveButton);
+  actions.append(reviewButton);
 
   const form = document.createElement("div");
   form.className = "alert-form";
-  if (alert.requestedRefundMethod === "CASH_MANUAL") {
-    form.append(textElement("p", "record-card__warning", "Le patient a demandé des espèces. Le prix du service doit être remis manuellement avant de consigner le reçu; les frais de transaction ne sont pas remboursés."));
-  } else {
-    form.append(textElement("p", "record-card__warning", "Le remboursement Wallet par défaut se traite dans la file ci-dessus. N’utilisez une clôture manuelle que si le remboursement externe est déjà terminé."));
-  }
+  form.append(textElement("p", "record-card__warning", "Les remboursements se traitent dans la file des crédits Wallet. Utilisez cette section pour consigner le suivi de l’incident; elle ne déclenche ni ne confirme de paiement."));
   form.append(
-    modeLabel,
-    referenceLabel,
     textElement("p", "record-card__meta", "Note financière seulement; n’ajoutez aucune donnée de santé."),
     note,
-    confirmLabel,
     actions,
   );
   card.append(form);
@@ -889,6 +807,7 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     accountLabel.textContent = currentUser.email || (access.scope === "PHARMACY" ? "Administrateur pharmacie" : "Administrateur autorisé");
     if (!wasDashboardVisible) dashboardHeading.focus({ preventScroll: true });
     if (access.scope === "PHARMACY") {
+      clearDocumentPrintAdmin();
       clearClinicalRecordsAdmin();
       clearPrescriptionValidityAdmin();
       setDashboardMessage("Accès limité aux opérations pharmacie NEXARIS.");
@@ -915,6 +834,7 @@ async function loadDashboard({ preserveMessage = false } = {}) {
     void loadTransactionFeeSettings();
     void loadProfessionalCommissionAdmin(currentUser);
     void loadPrescriptionValidityAdmin(currentUser);
+    void loadDocumentPrintAdmin(currentUser);
     void loadAppointmentsAdmin(currentUser, { reset: true });
     void loadAgendaAdmin(currentUser);
     void loadPaymentsAdmin(currentUser, { reset: true });
@@ -1075,6 +995,7 @@ firebaseAuthActions.onAuthStateChanged(auth, (user) => {
     setTransactionFeeMessage("");
     clearProfessionalCommissionAdmin();
     clearPrescriptionValidityAdmin();
+    clearDocumentPrintAdmin();
     clearNursingAdmin();
     clearDoctorAdmin();
     clearPartnerAdmin();

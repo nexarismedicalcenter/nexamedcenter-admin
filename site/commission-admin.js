@@ -5,9 +5,6 @@ const COMMISSION_SERVICES = [
   { key: "doctor_appointment", label: "Rendez-vous médical proposé" },
   { key: "home_visit", label: "Visite médicale à domicile" },
   { key: "nursing_care", label: "Soins infirmiers" },
-  { key: "pharmacy", label: "Nexa - Pharma" },
-  { key: "laboratory", label: "Nexa - Lab" },
-  { key: "imaging", label: "Nexa - Imaging" },
 ];
 
 const settingsContainer = document.querySelector("#professional-commission-settings");

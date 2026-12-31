@@ -158,7 +158,7 @@
           <div>
             <p class="eyebrow">Réglages préparatoires</p>
             <h2 id="professional-commission-title">Commissions par type de service</h2>
-            <p>Enregistrez les taux quand NEXA les aura définis. Aucun taux n’est prérempli. Ces valeurs restent préparatoires et ne modifient ni les paiements, ni les portefeuilles, ni les versements.</p>
+            <p>Les pôles pharmacie, laboratoire et imagerie sont opérés par NEXARIS et ne génèrent pas de commission. Les taux des consultations, rendez-vous, visites à domicile et soins infirmiers pourront être configurés après leur approbation. Ces valeurs restent préparatoires et ne modifient ni les paiements, ni les portefeuilles, ni les versements.</p>
           </div>
         </div>
         <p id="professional-commission-message" class="message" role="status" aria-live="polite" hidden></p>
@@ -436,7 +436,7 @@
         <div id="home-visit-review-list" class="record-list" aria-live="polite"></div>
         <p id="home-visit-review-pagination-status" class="section-note" role="status" aria-live="polite" hidden></p>
         <button id="home-visit-review-more" class="button button--secondary" type="button" hidden disabled>Charger la suite des visites</button>
-        <p class="section-note">Un remboursement en espèces suit uniquement une demande du patient et le traitement manuel de l’administration. Les frais de transaction ne sont jamais remboursés.</p>
+        <p class="section-note">Tous les remboursements sont crédités au Wallet NEXA; les frais de transaction ne sont pas remboursés.</p>
       </section>
 
       <section class="panel section-panel" aria-labelledby="nursing-visit-review-title" hidden>
@@ -454,7 +454,7 @@
         <p id="nursing-visit-review-empty" class="empty-state" hidden>Aucune prestation infirmière n’attend une vérification.</p>
         <div id="nursing-visit-review-list" class="record-list" aria-live="polite"></div>
         <button id="nursing-visit-review-more" class="button button--quiet" type="button" hidden>Afficher les prestations suivantes</button>
-        <p class="section-note">Un remboursement en espèces suit uniquement une demande du patient et se traite dans les incidents de règlement. Les frais de transaction ne sont jamais remboursés.</p>
+        <p class="section-note">Tous les remboursements sont crédités au Wallet NEXA; les frais de transaction ne sont pas remboursés.</p>
       </section>
 
       <section class="panel section-panel" aria-labelledby="appointment-admin-title">
@@ -652,6 +652,41 @@
         </div>
       </section>
 
+      <section id="document-print-admin-panel" class="panel section-panel" aria-labelledby="document-print-admin-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Dossiers médicaux · Archivage permanent</p>
+              <h2 id="document-print-admin-title">Demandes d’impression de documents</h2>
+              <p>Vérifiez les justificatifs, approuvez ou refusez chaque demande, puis consignez la remise physique ou le PDF sécurisé. Chaque accès aux pièces est journalisé.</p>
+            </div>
+            <div class="document-print-heading-actions">
+              <span id="document-print-count" class="count-badge">0</span>
+              <button id="document-print-reload" class="button button--secondary" type="button">Actualiser</button>
+            </div>
+          </div>
+
+          <div class="document-print-settings">
+            <div>
+              <h3>Types et tarifs</h3>
+              <p class="section-note">Les tarifs s’appliquent après approbation Admin. Le demandeur paie par Wallet NEXA ou MonCash avant le début du traitement. Délai cible : 24 à 48 heures après paiement.</p>
+            </div>
+            <p id="document-print-settings-loading" class="loading" role="status">Chargement des types de documents…</p>
+            <div id="document-print-types" class="document-print-type-list"></div>
+            <p id="document-print-settings-message" class="message" role="status" aria-live="polite" hidden></p>
+            <div class="document-print-settings-actions">
+              <button id="document-print-add-type" class="button button--secondary" type="button">Ajouter un type</button>
+              <button id="document-print-save-types" class="button" type="button" disabled>Enregistrer les types et tarifs</button>
+            </div>
+          </div>
+
+          <h3 class="document-print-queue-heading">File des demandes</h3>
+          <p id="document-print-loading" class="loading" role="status">Chargement des demandes…</p>
+          <p id="document-print-message" class="message" role="status" aria-live="polite" hidden></p>
+          <p id="document-print-empty" class="empty-state" hidden>Aucune demande d’impression à traiter.</p>
+          <div id="document-print-list" class="record-list" aria-live="polite"></div>
+          <button id="document-print-more" class="button button--secondary" type="button" hidden>Charger les demandes suivantes</button>
+      </section>
+
       <section class="panel section-panel" aria-labelledby="wallet-title">
         <div class="section-heading">
           <div>
@@ -673,9 +708,9 @@
       <section class="panel section-panel" aria-labelledby="alerts-title">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Traitement manuel</p>
+            <p class="eyebrow">Suivi des règlements</p>
             <h2 id="alerts-title">Incidents de paiement</h2>
-            <p>Cette file sert au suivi des paiements reçus sans créneau actif et aux remboursements manuels déjà réalisés. NEXA ne lance aucun remboursement MonCash.</p>
+            <p>Cette file sert à consigner les rapprochements de paiement. Les remboursements se traitent dans la file des crédits Wallet NEXA.</p>
           </div>
           <span id="alerts-count" class="count-badge">—</span>
         </div>

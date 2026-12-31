@@ -59,7 +59,7 @@ async function getAppCheckToken() {
 
 export async function requestNexaAdminFunction(user, functionName, method = "GET", body = undefined, query = undefined) {
   if (!user) throw new NexaAdminError("authentication-required", "Connectez-vous avec le compte administrateur NEXA.", 401);
-  if (!/^(?:nexaAdmin[A-Za-z0-9]{1,56}|nexaNursingAdminVisitReview)$/.test(functionName) || !["GET", "POST"].includes(method)) {
+  if (!/^(?:nexaAdmin[A-Za-z0-9]{1,56}|nexaNursingAdminVisitReview|nexaDocumentPrintCreateUpload)$/.test(functionName) || !["GET", "POST"].includes(method)) {
     throw new NexaAdminError("invalid-admin-request", "Cette demande d’administration n’est pas valide.", 400);
   }
 

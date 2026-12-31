@@ -439,3 +439,27 @@ button { cursor: pointer; }
 
 @media(max-width:650px){.diagnostic-orders-controls{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:650px){.diagnostic-finance-services{grid-template-columns:minmax(0,1fr)}}
+
+.document-print-heading-actions,.document-print-settings-actions,.document-print-request__actions,.document-print-request__files { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; }
+.document-print-settings { display:grid; gap:1rem; margin:1.25rem 0 1.5rem; padding:1rem; border:1px solid #dbe8e2; border-radius:12px; background:#f8fbf9; }
+.document-print-settings h3,.document-print-queue-heading { margin:.1rem 0; color:var(--brand-strong); }
+.document-print-type-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+.document-print-type-card { min-width:0; margin:0; padding:.8rem; border:1px solid #dbe8e2; border-radius:10px; background:#fff; }
+.document-print-type-card legend { padding:0 .35rem; color:var(--brand-strong); font-weight:800; }
+.document-print-type-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+.document-print-type-fields > label:not(.document-print-type-active),.document-print-delivery-form > label { display:grid; gap:.35rem; color:#365c52; font-size:.8rem; font-weight:750; }
+.document-print-type-fields input:not([type=checkbox]),.document-print-delivery-form :is(input,select,textarea),.document-print-reject-form textarea { box-sizing:border-box; width:100%; min-height:42px; padding:.55rem .65rem; border:1px solid #cbdcd5; border-radius:8px; color:var(--ink); background:#fff; font:inherit; font-weight:400; }
+.document-print-type-active { display:flex; align-items:flex-start; gap:.5rem; color:#365c52; font-size:.8rem; line-height:1.45; }
+.document-print-type-active input { width:18px; height:18px; margin:.1rem 0 0; accent-color:var(--brand-strong); }
+.document-print-type-remove { margin-top:.75rem; }
+.document-print-request { display:grid; gap:.85rem; }
+.document-print-request__details { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.5rem .8rem; margin:0; }
+.document-print-request__details > div { padding:.55rem .65rem; border-radius:8px; background:#f6faf8; }
+.document-print-request__details dt { color:#527066; font-size:.72rem; font-weight:750; }
+.document-print-request__details dd { margin:.15rem 0 0; overflow-wrap:anywhere; color:var(--ink); font-size:.88rem; }
+.document-print-reject-form,.document-print-delivery-form { display:grid; gap:.65rem; padding:.8rem; border:1px solid #dbe8e2; border-radius:10px; background:#f8fbf9; }
+.document-print-reject-form textarea,.document-print-delivery-form textarea { min-height:56px; resize:vertical; }
+.document-print-delivery-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.document-print-delivery-form > label:nth-child(2),.document-print-delivery-form > label:nth-child(3),.document-print-delivery-form > .button,.document-print-delivery-form > .message { grid-column:1/-1; }
+.document-print-type-fields :is(input,select):focus-visible,.document-print-delivery-form :is(input,select,textarea):focus-visible,.document-print-reject-form textarea:focus-visible { outline:3px solid #62b89e; outline-offset:2px; }
+@media(max-width:720px) { .document-print-type-list,.document-print-type-fields,.document-print-delivery-form { grid-template-columns:1fr; } .document-print-delivery-form > label,.document-print-delivery-form > .button,.document-print-delivery-form > .message { grid-column:auto; } }
