@@ -17,6 +17,9 @@
       <span class="brand-mark" aria-hidden="true">N</span>
       <span><strong>NEXARIS</strong><small>MEDICAL CENTER · ADMINISTRATION</small></span>
     </a>
+    <button id="admin-mobile-nav-toggle" class="admin-mobile-menu-button" type="button" aria-label="Ouvrir la navigation" aria-controls="admin-navigation" aria-expanded="false" hidden>
+      <span></span><span></span><span></span>
+    </button>
     <div id="account-actions" class="account-actions" hidden>
       <span id="account-label" class="account-label"></span>
       <button id="sign-out" class="button button--quiet" type="button">Déconnexion</button>
@@ -48,6 +51,69 @@
     </section>
 
     <section id="dashboard-panel" hidden aria-labelledby="dashboard-title">
+      <button id="admin-navigation-backdrop" class="admin-nav-backdrop" type="button" aria-label="Fermer la navigation" hidden></button>
+      <nav id="admin-navigation" class="admin-sidebar" aria-label="Navigation principale" aria-hidden="true" inert>
+        <div class="admin-sidebar__brand">
+          <span class="admin-sidebar__brand-mark" aria-hidden="true">N</span>
+          <span><strong>NEXARIS</strong><small>Medical Center</small><em>Administration</em></span>
+        </div>
+        <details class="admin-sidebar__group" open>
+          <summary>Général</summary>
+          <a href="#overview-title" data-admin-nav-link>Vue d’ensemble</a>
+          <a href="#account-admin-title" data-admin-nav-link>Répertoire des comptes</a>
+        </details>
+        <details class="admin-sidebar__group" open>
+          <summary>Activité</summary>
+          <a href="#appointment-admin-title" data-admin-nav-link>Rendez-vous</a>
+          <a href="#agenda-admin-title" data-admin-nav-link>Agenda médical</a>
+          <a href="#payment-admin-title" data-admin-nav-link>Paiements</a>
+          <a href="#wallet-title" data-admin-nav-link>Portefeuille NEXA</a>
+          <a href="#notification-summary-admin-title" data-admin-nav-link>Notifications</a>
+        </details>
+        <details class="admin-sidebar__group">
+          <summary>Parcours clinique</summary>
+          <a href="#clinical-records-admin-title" data-admin-nav-link>Dossiers cliniques</a>
+          <a href="#document-print-admin-title" data-admin-nav-link>Impression de documents</a>
+          <a href="#prescription-validity-title" data-admin-nav-link>Validité des e-prescriptions</a>
+          <a href="#report-review-policy-title" data-admin-nav-link>Revue des comptes rendus</a>
+        </details>
+        <details class="admin-sidebar__group">
+          <summary>Laboratoires et imagerie</summary>
+          <a href="#diagnostic-results-admin-title" data-admin-nav-link>Revue des résultats</a>
+          <a href="#diagnostic-orders-admin-title" data-admin-nav-link>Commandes</a>
+          <a href="#diagnostic-offers-admin-title" data-admin-nav-link>Offres</a>
+          <a href="#diagnostic-catalog-admin-title" data-admin-nav-link>Catalogue des examens</a>
+          <a href="#diagnostic-finance-admin-title" data-admin-nav-link>Synthèse financière</a>
+          <a href="#diagnostic-contracts-admin-title" data-admin-nav-link>Partenaires et contrats</a>
+          <a href="#diagnostic-settings-title" data-admin-nav-link>Disponibilité des services</a>
+          <a href="#diagnostic-incidents-admin-title" data-admin-nav-link>Incidents opérationnels</a>
+          <a href="#lab-support-title" data-admin-nav-link>Support laboratoire</a>
+        </details>
+        <details class="admin-sidebar__group">
+          <summary>Pharmacie</summary>
+          <a href="#pharmacy-products-title" data-admin-nav-link>Produits à revoir</a>
+          <a href="#pharmacy-orders-title" data-admin-nav-link>Commandes pharmacie</a>
+          <a href="#pharmacy-report-title" data-admin-nav-link>Rapport opérationnel</a>
+          <a href="#pharmacy-inventory-title" data-admin-nav-link>Inventaire et lots</a>
+          <a href="#pharmacy-quarantined-returns-title" data-admin-nav-link>Retours en quarantaine</a>
+          <a href="#pharmacy-references-title" data-admin-nav-link>Référentiel des médicaments</a>
+          <a href="#pharmacy-promotions-title" data-admin-nav-link>Promotions</a>
+          <a href="#pharmacy-delivery-zones-title" data-admin-nav-link>Zones de livraison</a>
+          <a href="#pharmacy-incidents-title" data-admin-nav-link>Incidents pharmacie</a>
+        </details>
+        <details class="admin-sidebar__group">
+          <summary>Administration</summary>
+          <a href="#doctor-applications-title" data-admin-nav-link>Candidatures médecins</a>
+          <a href="#nursing-applications-title" data-admin-nav-link>Candidatures infirmières</a>
+          <a href="#partner-applications-title" data-admin-nav-link>Établissements partenaires</a>
+          <a href="#doctor-pricing-title" data-admin-nav-link>Tarifs des médecins</a>
+          <a href="#nursing-settings-title" data-admin-nav-link>Services infirmiers</a>
+          <a href="#transaction-fee-title" data-admin-nav-link>Frais de transaction</a>
+          <a href="#professional-commission-title" data-admin-nav-link>Commissions préparatoires</a>
+          <a href="#admin-audit-title" data-admin-nav-link>Journal administratif</a>
+          <a href="#clinical-audit-title" data-admin-nav-link>Journal des accès cliniques</a>
+        </details>
+      </nav>
       <div class="page-heading">
         <div>
           <p class="eyebrow">Opérations NEXARIS</p>
@@ -1175,5 +1241,6 @@
   </main>
   <footer class="site-footer">© <span id="current-year"></span> NEXARIS MEDICAL CENTER</footer>
   <script type="module" src="./admin.js"></script>
+  <script type="module" src="./admin-navigation.js"></script>
 </body>
 </html>
