@@ -65,7 +65,7 @@ Les panneaux de revue des comptes rendus signés de visites à domicile et de so
 
 ## Publication et état opérationnel
 
-Le workflow `.github/workflows/pages.yml` publie uniquement `site/` depuis `main` ou sur déclenchement manuel. Le dépôt dédié publie à `https://nexarismedicalcenter.github.io/nexamedcenter-admin/` sans `CNAME` personnalisé. Le commit `349c33a` a été publié avec succès par le workflow Pages `52886398853`; la page et `document-print-admin.js` répondent en HTTP 200. Les fonctions utilisées par les sections actives sont déployées dans `nexaris-1339d`; les appels anonymes aux routes d’administration sont refusés avec HTTP 401. La session Admin authentifiée et les parcours avec données réelles n’ont pas été exercés.
+Le workflow `.github/workflows/pages.yml` publie uniquement `site/` depuis `main` ou sur déclenchement manuel. Le dépôt dédié publie à `https://nexarismedicalcenter.github.io/nexamedcenter-admin/` sans `CNAME` personnalisé. Le commit `aa8c054` a été publié avec succès par le workflow Pages `52961841784`; la page, `accounts-admin.js` et `firebase-client.js` répondent en HTTP 200 et incluent le résumé pharmacie minimisé. La fonction `nexaAdminPharmacyPatientSummary` est déployée dans Firebase `nexaris-1339d` depuis le commit backend `cbd4211`; une requête anonyme est refusée avec HTTP 401. La session Admin authentifiée n’a pas été exercée avec des données de production.
 
 L’UID d’administration est configuré côté serveur dans `NEXA_ADMIN_UIDS`; il ne doit jamais être affiché dans le dépôt ou les journaux. Ne jamais attribuer l’administration à partir d’une adresse e-mail ou d’une valeur fournie par le navigateur.
 
