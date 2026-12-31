@@ -25,7 +25,7 @@ button { cursor: pointer; }
 .skip-link:focus { transform: translateY(0); }
 .topbar { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem clamp(1rem,4vw,3rem); border-bottom: 1px solid var(--line); background: #fff; }
 .brand { display: inline-flex; align-items: center; gap: .75rem; color: var(--ink); text-decoration: none; }
-.brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: var(--brand); font-size: 1.05rem; font-weight: 900; }
+.brand-mark { display:block; width:48px; height:48px; object-fit:contain; }
 .brand strong,.brand small { display: block; }
 .brand strong { font-size: .9rem; letter-spacing: .04em; }
 .brand small { margin-top: .2rem; color: var(--muted); font-size: .61rem; font-weight: 800; letter-spacing: .1em; }
@@ -469,6 +469,9 @@ body.admin-authenticated { background:var(--canvas); color:var(--ink); }
 .admin-authenticated .topbar { position:fixed; z-index:35; top:0; right:0; left:var(--admin-sidebar-width); min-height:64px; height:64px; padding:0 28px; border-bottom:1px solid var(--line); box-shadow:0 4px 18px rgba(6,29,54,.05); }
 .admin-authenticated .topbar > .brand { display:none; }
 .admin-authenticated .account-actions { margin-left:auto; }
+.admin-authenticated #sign-out { display:grid; place-items:center; flex:0 0 42px; width:42px; min-height:42px; padding:0; border:1px solid #d5e0eb; border-radius:11px; color:#123456; background:#fff; }
+.admin-authenticated #sign-out svg { display:block; width:19px; height:19px; }
+.admin-authenticated #sign-out:hover { border-color:#b8cce0; background:#f4f8fc; }
 .admin-authenticated .page-shell { width:auto; max-width:none; margin:0 0 0 var(--admin-sidebar-width); padding:88px 34px 56px; }
 .admin-authenticated .page-heading { align-items:center; margin-bottom:1.25rem; }
 .admin-authenticated .page-heading h1 { color:var(--ink); }
@@ -484,7 +487,7 @@ body.admin-authenticated { background:var(--canvas); color:var(--ink); }
 .admin-authenticated :is(input,select,textarea):focus-visible,.admin-authenticated button:focus-visible,.admin-sidebar a:focus-visible,.admin-sidebar summary:focus-visible { outline:3px solid #1478df; outline-offset:3px; }
 .admin-sidebar { position:fixed; z-index:45; inset:0 auto 0 0; display:flex; flex-direction:column; gap:.5rem; width:var(--admin-sidebar-width,228px); padding:20px 12px 24px; overflow-y:auto; overscroll-behavior:contain; border-right:1px solid #143a5a; background:linear-gradient(180deg,#061d36 0%,#082c4a 100%); box-shadow:12px 0 30px rgba(6,29,54,.1); color:#d5e5f2; scrollbar-color:#42627e transparent; }
 .admin-sidebar__brand { display:flex; align-items:center; gap:11px; padding:8px 13px 20px; margin-bottom:4px; border-bottom:1px solid rgba(180,212,236,.18); color:#fff; }
-.admin-sidebar__brand-mark { display:grid; place-items:center; flex:0 0 36px; width:36px; height:36px; border-radius:12px; background:#1189e8; color:#fff; font-size:13px; font-weight:900; }
+.admin-sidebar__brand-mark { display:block; flex:0 0 42px; width:42px; height:42px; padding:2px; border-radius:12px; background:#fff; object-fit:contain; }
 .admin-sidebar__brand strong,.admin-sidebar__brand small,.admin-sidebar__brand em { display:block; white-space:nowrap; }
 .admin-sidebar__brand strong { font-size:14px; letter-spacing:.03em; }
 .admin-sidebar__brand small { margin-top:2px; color:#a8c2d8; font-size:11px; }
@@ -501,15 +504,13 @@ body.admin-authenticated { background:var(--canvas); color:var(--ink); }
 .admin-nav-backdrop,.admin-mobile-menu-button { display:none; }
 .admin-authenticated #dashboard-panel [id$="-title"] { scroll-margin-top:82px; }
 @media(max-width:960px) {
-  .admin-authenticated .topbar { left:0; display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; height:72px; min-height:72px; justify-content:initial; gap:12px; padding:0 20px; background:#fff; }
+  .admin-authenticated .topbar { left:0; display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; height:72px; min-height:72px; justify-content:initial; gap:12px; padding:0 12px; background:#fff; }
   .admin-authenticated .topbar > .brand { grid-column:1; display:inline-flex; min-width:0; gap:.7rem; }
-  .admin-authenticated .brand-mark { flex:0 0 40px; width:40px; height:40px; border-radius:12px; background:#0c2d4e; }
+  .admin-authenticated .brand-mark { flex:0 0 46px; width:46px; height:46px; }
   .admin-authenticated .brand strong { color:#0c2d4e; font-size:.88rem; letter-spacing:.065em; }
   .admin-authenticated .brand small { color:#718198; font-size:.58rem; letter-spacing:.085em; }
   .admin-authenticated .account-actions { grid-column:2; grid-row:1; display:flex; flex-direction:row; align-items:center; justify-self:end; gap:.55rem; min-width:0; margin:0; }
   .admin-authenticated .account-label { max-width:24ch; color:#62748b; font-size:.78rem; }
-  .admin-authenticated #sign-out { min-height:40px; padding:.55rem .8rem; border-color:#d5e0eb; border-radius:10px; color:#123456; background:#fff; font-weight:700; white-space:nowrap; }
-  .admin-authenticated #sign-out:hover { border-color:#b8cce0; background:#f4f8fc; }
   .admin-mobile-menu-button { grid-column:3; grid-row:1; justify-self:end; display:grid; flex:0 0 42px; place-content:center; gap:4px; width:42px; height:42px; padding:10px; border:1px solid #d5e0eb; border-radius:12px; background:#fff; color:#123456; transition:background .15s ease,border-color .15s ease; }
   .admin-mobile-menu-button:hover { border-color:#b8cce0; background:#f4f8fc; }
   .admin-mobile-menu-button span { display:block; width:18px; height:2px; border-radius:2px; background:currentColor; }
@@ -525,10 +526,10 @@ body.admin-authenticated { background:var(--canvas); color:var(--ink); }
 @media(max-width:540px) {
   .admin-authenticated .topbar { grid-template-columns:minmax(0,1fr) auto auto; gap:8px; padding:0 12px; }
   .admin-authenticated .brand { gap:.5rem; }
-  .admin-authenticated .brand-mark { flex-basis:38px; width:38px; height:38px; }
+  .admin-authenticated .brand-mark { flex-basis:42px; width:42px; height:42px; }
   .admin-authenticated .brand small { font-size:.5rem; letter-spacing:.04em; white-space:nowrap; }
   .admin-authenticated .account-actions { gap:.35rem; }
-  .admin-authenticated #sign-out { min-height:38px; padding:.5rem .65rem; font-size:.75rem; }
+  .admin-authenticated #sign-out { flex-basis:40px; width:40px; min-height:40px; border-radius:10px; }
   .admin-authenticated .admin-mobile-menu-button { flex-basis:40px; width:40px; height:40px; }
   .admin-authenticated .account-label { display:none; }
   .admin-authenticated .page-heading { flex-direction:column; }

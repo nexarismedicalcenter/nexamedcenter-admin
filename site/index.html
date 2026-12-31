@@ -7,14 +7,14 @@
   <meta name="theme-color" content="#103e38">
   <title>Administration | NEXARIS MEDICAL CENTER</title>
   <meta name="description" content="Console administrative privée NEXARIS MEDICAL CENTER.">
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/webp" href="./assets/nexa/nexaris-logo-mark.webp">
   <link rel="stylesheet" href="./admin.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Aller au contenu</a>
   <header class="topbar">
     <a class="brand" href="./" aria-label="NEXARIS MEDICAL CENTER, administration">
-      <span class="brand-mark" aria-hidden="true">N</span>
+      <img class="brand-mark" src="./assets/nexa/nexaris-logo-mark.webp" alt="" width="48" height="48">
       <span><strong>NEXARIS</strong><small>MEDICAL CENTER · ADMINISTRATION</small></span>
     </a>
     <button id="admin-mobile-nav-toggle" class="admin-mobile-menu-button" type="button" aria-label="Ouvrir la navigation" aria-controls="admin-navigation" aria-expanded="false" hidden>
@@ -22,7 +22,12 @@
     </button>
     <div id="account-actions" class="account-actions" hidden>
       <span id="account-label" class="account-label"></span>
-      <button id="sign-out" class="button button--quiet" type="button">Déconnexion</button>
+      <button id="sign-out" class="button button--quiet" type="button" aria-label="Se déconnecter">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M10 17l5-5-5-5M15 12H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -54,7 +59,7 @@
       <button id="admin-navigation-backdrop" class="admin-nav-backdrop" type="button" aria-label="Fermer la navigation" hidden></button>
       <nav id="admin-navigation" class="admin-sidebar" aria-label="Navigation principale" aria-hidden="true" inert>
         <div class="admin-sidebar__brand">
-          <span class="admin-sidebar__brand-mark" aria-hidden="true">N</span>
+          <img class="admin-sidebar__brand-mark" src="./assets/nexa/nexaris-logo-mark.webp" alt="" width="42" height="42">
           <span><strong>NEXARIS</strong><small>Medical Center</small><em>Administration</em></span>
         </div>
         <details class="admin-sidebar__group" open>
