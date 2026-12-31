@@ -501,11 +501,17 @@ body.admin-authenticated { background:var(--canvas); color:var(--ink); }
 .admin-nav-backdrop,.admin-mobile-menu-button { display:none; }
 .admin-authenticated #dashboard-panel [id$="-title"] { scroll-margin-top:82px; }
 @media(max-width:960px) {
-  .admin-authenticated .topbar { left:0; height:70px; min-height:70px; justify-content:space-between; gap:.7rem; padding:0 16px; background:#f8fbff; }
-  .admin-authenticated .topbar > .brand { display:inline-flex; }
-  .admin-authenticated .account-actions { gap:.45rem; }
-  .admin-authenticated .account-label { max-width:17ch; }
-  .admin-mobile-menu-button { display:grid; flex:0 0 44px; place-content:center; gap:4px; width:44px; height:44px; padding:10px; border:1px solid #cbd9e8; border-radius:11px; background:#fff; color:#0d64b3; }
+  .admin-authenticated .topbar { left:0; display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; height:72px; min-height:72px; justify-content:initial; gap:12px; padding:0 20px; background:#fff; }
+  .admin-authenticated .topbar > .brand { grid-column:1; display:inline-flex; min-width:0; gap:.7rem; }
+  .admin-authenticated .brand-mark { flex:0 0 40px; width:40px; height:40px; border-radius:12px; background:#0c2d4e; }
+  .admin-authenticated .brand strong { color:#0c2d4e; font-size:.88rem; letter-spacing:.065em; }
+  .admin-authenticated .brand small { color:#718198; font-size:.58rem; letter-spacing:.085em; }
+  .admin-authenticated .account-actions { grid-column:2; grid-row:1; display:flex; flex-direction:row; align-items:center; justify-self:end; gap:.55rem; min-width:0; margin:0; }
+  .admin-authenticated .account-label { max-width:24ch; color:#62748b; font-size:.78rem; }
+  .admin-authenticated #sign-out { min-height:40px; padding:.55rem .8rem; border-color:#d5e0eb; border-radius:10px; color:#123456; background:#fff; font-weight:700; white-space:nowrap; }
+  .admin-authenticated #sign-out:hover { border-color:#b8cce0; background:#f4f8fc; }
+  .admin-mobile-menu-button { grid-column:3; grid-row:1; justify-self:end; display:grid; flex:0 0 42px; place-content:center; gap:4px; width:42px; height:42px; padding:10px; border:1px solid #d5e0eb; border-radius:12px; background:#fff; color:#123456; transition:background .15s ease,border-color .15s ease; }
+  .admin-mobile-menu-button:hover { border-color:#b8cce0; background:#f4f8fc; }
   .admin-mobile-menu-button span { display:block; width:18px; height:2px; border-radius:2px; background:currentColor; }
   .admin-authenticated .admin-mobile-menu-button:not([hidden]) { display:grid; }
   .admin-authenticated .page-shell { width:auto; margin:0; padding:94px 16px 36px; }
@@ -517,17 +523,23 @@ body.admin-authenticated { background:var(--canvas); color:var(--ink); }
   .admin-authenticated .overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:540px) {
-  .admin-authenticated .topbar { padding:0 12px; }
+  .admin-authenticated .topbar { grid-template-columns:minmax(0,1fr) auto auto; gap:8px; padding:0 12px; }
   .admin-authenticated .brand { gap:.5rem; }
-  .admin-authenticated .brand-mark { width:38px; height:38px; }
-  .admin-authenticated .brand small { font-size:.54rem; }
+  .admin-authenticated .brand-mark { flex-basis:38px; width:38px; height:38px; }
+  .admin-authenticated .brand small { font-size:.5rem; letter-spacing:.04em; white-space:nowrap; }
+  .admin-authenticated .account-actions { gap:.35rem; }
+  .admin-authenticated #sign-out { min-height:38px; padding:.5rem .65rem; font-size:.75rem; }
+  .admin-authenticated .admin-mobile-menu-button { flex-basis:40px; width:40px; height:40px; }
   .admin-authenticated .account-label { display:none; }
   .admin-authenticated .page-heading { flex-direction:column; }
   .admin-authenticated .page-heading .button { width:100%; }
   .admin-authenticated .overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+@media(max-width:380px) {
+  .admin-authenticated .brand small { display:none; }
+}
 @media(prefers-reduced-motion:reduce) {
-  .admin-sidebar,.admin-sidebar__group summary::after { transition:none; }
+  .admin-sidebar,.admin-sidebar__group summary::after,.admin-mobile-menu-button { transition:none; }
 }
 .clinical-record-detail__toggle { margin-top:.55rem; }
 .clinical-record-detail-panel { margin-top:.8rem; padding:1rem; border:1px solid #dbe8e2; border-radius:10px; background:#f8fbf9; }
