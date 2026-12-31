@@ -122,7 +122,7 @@ async function reviewApplication(application, decision, note, approveButton, rej
     pendingApplications = pendingApplications.filter((item) => item.uid !== application.uid);
     renderApplications();
     showMessage(decision === "approved"
-      ? "Affiliation partenaire approuvée. Le profil est maintenant disponible pour la configuration de son espace."
+      ? "Affiliation approuvée. Espace partenaire à configurer."
       : "Candidature partenaire refusée et motif consigné.");
   } catch (error) {
     showMessage(error instanceof NexaAdminError ? error.message : "La décision de revue n’a pas abouti.", true);

@@ -72,8 +72,8 @@ const saveTransactionFeesButton = document.querySelector("#save-transaction-fees
 const TRANSACTION_FEE_SERVICES = [
   { key: "teleconsultation", label: "Téléconsultation et rendez-vous" },
   { key: "home_visit", label: "Visite médicale à domicile" },
-  { key: "nursing_care", label: "Soins infirmiers", note: "Frais appliqués aux nouveaux paiements infirmiers, y compris au Wallet; distincts de toute rémunération professionnelle." },
-  { key: "pharmacy", label: "Nexa - Pharma", note: "Appliqué aux commandes payées par MonCash ou Wallet; les frais sont affichés séparément et exclus des remboursements." },
+  { key: "nursing_care", label: "Soins infirmiers", note: "Frais sur les nouveaux paiements infirmiers." },
+  { key: "pharmacy", label: "Nexa - Pharma", note: "Frais exclus des remboursements." },
   { key: "laboratory", label: "Nexa - Lab" },
   { key: "imaging", label: "Nexa - Imaging" },
 ];
@@ -211,10 +211,10 @@ function makeTransactionFeeRow({ key, label, description = "", policy, isDefault
   }
   fieldset.append(fields);
   const stateText = isDefault
-    ? `Taux général en vigueur : ${policy.percentage} % · ${policy.active ? "actif" : "suspendu"} · bénéficiaire : NEXARIS${policy.configured ? " · enregistré" : " · valeur de repli actuelle"}`
+    ? `Taux général : ${policy.percentage} % · ${policy.active ? "actif" : "suspendu"}${policy.configured ? " · enregistré" : " · valeur de repli"}`
     : policy.configured
       ? `Taux enregistré : ${policy.percentage} % · ${policy.active ? "actif" : "suspendu"} · bénéficiaire : NEXARIS`
-      : `Hérite de la règle générale : ${policy.percentage} % · ${policy.active ? "active" : "suspendue"} · bénéficiaire : NEXARIS`;
+      : `Règle générale : ${policy.percentage} % · ${policy.active ? "active" : "suspendue"}`;
   const state = textElement("p", "transaction-fee-state", stateText);
   fieldset.append(state);
   return { fieldset, rateInput, activeInput, overrideInput };
@@ -225,7 +225,7 @@ function renderTransactionFeeSettings(fees) {
   const services = fees?.services;
   if (!defaultPolicy || !services) throw new Error("Les paramètres de frais retournés sont incomplets.");
   transactionFeeRows = new Map();
-  const defaultRow = makeTransactionFeeRow({ key: "allServices", label: "Règle générale de repli", description: "Utilisée pour un service sans taux propre. Les autres lignes héritent de cette règle si aucun taux distinct n’est défini.", policy: defaultPolicy, isDefault: true });
+  const defaultRow = makeTransactionFeeRow({ key: "allServices", label: "Règle générale", description: "Appliquée sans taux propre.", policy: defaultPolicy, isDefault: true });
   transactionFeeRows.set("allServices", defaultRow);
   const rows = [defaultRow.fieldset];
   for (const service of TRANSACTION_FEE_SERVICES) {
@@ -359,7 +359,7 @@ async function processWalletRefund(refund, checkbox, button) {
     const creditedAmountLabel = refund.resourceType === "nursing-order"
       ? "Le prix total de la période infirmière"
       : "Le prix du service";
-    setDashboardMessage(creditedAmountLabel + " a été crédité dans le portefeuille NEXA. Les frais de transaction restent à NEXARIS.");
+    setDashboardMessage(creditedAmountLabel + " crédité au Wallet. Frais exclus.");
     await loadDashboard({ preserveMessage: true });
   } catch (error) {
     setDashboardMessage(apiErrorMessage(error), true);
@@ -377,8 +377,8 @@ function renderWalletRefund(refund) {
     : "le prix du service";
   const unacceptedTeleconsultation = refund.reason === "Téléconsultation payée non acceptée · examen NEXA requis";
   const warning = textElement("p", "record-card__warning", unacceptedTeleconsultation
-    ? `Ce dossier attend votre examen. Si vous validez le remboursement, le bouton créditera ${refundScope} au Wallet NEXA; les frais restent à NEXARIS.`
-    : `Le crédit Wallet porte sur ${refundScope} seulement. Les remboursements NEXARIS sont crédités au Wallet.`);
+    ? `À examiner. ${refundScope} sera crédité au Wallet; frais exclus.`
+    : `${refundScope} crédité au Wallet; frais exclus.`);
   const form = document.createElement("div");
   form.className = "alert-form";
   const confirmLabel = document.createElement("label");
@@ -446,7 +446,7 @@ function renderSettlementAlert(alert) {
 
   const form = document.createElement("div");
   form.className = "alert-form";
-  form.append(textElement("p", "record-card__warning", "Les remboursements se traitent dans la file des crédits Wallet. Utilisez cette section pour consigner le suivi de l’incident; elle ne déclenche ni ne confirme de paiement."));
+  form.append(textElement("p", "record-card__warning", "Suivi uniquement. Aucun paiement déclenché ici."));
   form.append(
     textElement("p", "record-card__meta", "Note financière seulement; n’ajoutez aucune donnée de santé."),
     note,
@@ -471,7 +471,7 @@ function renderWalletRefunds(refunds) {
     : walletRefunds.length + " remboursements admissibles dans la file");
   walletList.replaceChildren(...walletRefunds.map(renderWalletRefund));
   walletEmpty.textContent = walletRefundsHasMore
-    ? "Aucun remboursement admissible dans les dossiers chargés. Chargez la suite pour poursuivre l’examen."
+    ? "Aucun remboursement admissible. Chargez la suite."
     : "Aucun remboursement Wallet à traiter.";
   walletEmpty.hidden = walletRefunds.length > 0;
   walletLoadMoreButton.hidden = !walletRefundsHasMore;
@@ -585,7 +585,7 @@ async function submitHomeVisitDecision(mission, action, reason, confirmNoExterna
     if (currentUser === user) {
       const amount = payload.amount ? ` (${formatMoney(payload.amount)})` : "";
       homeVisitReviewMessage.textContent = action === "REFUND_WALLET"
-        ? `Le prix du service a été crédité au Wallet NEXA${amount}. Les frais de transaction ne sont pas remboursés.`
+        ? `Prix du service crédité au Wallet NEXA${amount}. Frais exclus.`
         : "La clôture par code a été autorisée après revue NEXA.";
       homeVisitReviewMessage.hidden = false;
     }
@@ -624,7 +624,7 @@ function makeHomeVisitDecisionForm(mission, action, reasons) {
     refundConfirmation = document.createElement("input");
     refundConfirmation.type = "checkbox";
     const confirmText = document.createElement("span");
-    confirmText.textContent = "Je confirme qu’aucun remboursement externe n’a déjà été réalisé. Seul le prix du service sera crédité au Wallet; les frais de transaction restent à NEXARIS.";
+    confirmText.textContent = "Aucun remboursement externe effectué. Prix du service crédité au Wallet; frais exclus.";
     confirmLabel.append(refundConfirmation, confirmText);
     form.append(confirmLabel);
   }
@@ -911,7 +911,7 @@ passwordResetButton.addEventListener("click", async () => {
     // Keep the response identical for registered and unregistered addresses.
   } finally {
     passwordResetButton.disabled = false;
-    passwordResetNotice.textContent = "Si cette adresse est associée à un compte administrateur NEXA, un e-mail de réinitialisation a été envoyé. Vérifiez aussi vos courriers indésirables.";
+    passwordResetNotice.textContent = "Si le compte existe, un e-mail a été envoyé.";
     passwordResetNotice.hidden = false;
   }
 });

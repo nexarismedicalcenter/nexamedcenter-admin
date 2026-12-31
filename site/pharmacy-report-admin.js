@@ -147,7 +147,7 @@ function renderReport(report) {
     card.append(element("span", "", String(label)), element("strong", "", String(value)));
     metrics.append(card);
   });
-  content.append(metrics, element("p", "section-note", report.accountingNote || "Les remboursements sont indiqués séparément. Aucune commission ni somme due aux partenaires n’est calculée."));
+  content.append(metrics, element("p", "section-note", report.accountingNote || "Remboursements séparés; aucun versement calculé."));
 
   const breakdowns = element("div", "pharmacy-report-breakdowns");
   breakdowns.append(

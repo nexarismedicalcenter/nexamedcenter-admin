@@ -129,7 +129,7 @@ async function loadPage(reset = false) {
     cursor = typeof payload.nextCursor === "string" ? payload.nextCursor : "";
     render();
     setMessage(cursor
-      ? `${totals.totalCount} notification(s) agrégée(s) chargée(s). Chargez la suite pour compléter la période.`
+      ? `${totals.totalCount} notification(s) chargée(s). Chargez la suite.`
       : `${totals.totalCount} notification(s) agrégée(s) sur la période.`);
   } catch (error) {
     if (adminUser === user && requestGeneration === generation) {

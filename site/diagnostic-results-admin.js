@@ -97,7 +97,7 @@ async function submitReview(result, action, reason, card, openedFiles) {
     await requestNexaAdminFunction(adminUser, "nexaAdminDiagnosticResults", "POST", {
       action: "REVIEW", resultId: result.id, decision: action, ...(reason.trim() ? { reason: reason.trim() } : {}),
     });
-    setMessage(action === "VALIDATE" ? "Résultat validé. Il reste à le transférer au patient." : action === "NOT_PERFORMED" ? "L’examen a été marqué comme non réalisé; un incident financier a été créé si la commande était payée." : "Correction demandée au centre.");
+    setMessage(action === "VALIDATE" ? "Résultat validé; transfert au patient en attente." : action === "NOT_PERFORMED" ? "Examen non réalisé; incident financier créé si payé." : "Correction demandée au centre.");
     await loadDiagnosticAdmin(adminUser);
   } catch (error) {
     setMessage(error instanceof Error ? error.message : "La décision de revue n’a pas abouti.", true);
@@ -141,7 +141,7 @@ function renderResult(result, status) {
   if (result.comment) facts.append(textElement("p", "record-card__meta", "Note du centre : " + result.comment));
   header.append(facts);
   card.append(header);
-  card.append(textElement("p", "record-card__warning", "Revue clinique confidentielle. Ouvrez tous les fichiers avant de décider. Ne consignez pas de données médicales dans les notes d’administration."));
+  card.append(textElement("p", "record-card__warning", "Ouvrez tous les fichiers avant décision. Aucune note médicale ici."));
 
   if (!result.filesClean) card.append(textElement("p", "message message--error", "Un fichier n’a pas un verdict antivirus CLEAN; aucune décision n’est possible."));
   const fileList = document.createElement("div");
@@ -195,7 +195,7 @@ function renderResult(result, status) {
       actions.append(notPerformed);
     }
     refreshDecisionButtons(result, card, openedFiles);
-    card.append(actions, textElement("small", "section-note", "Tous les fichiers doivent être ouverts dans cette session avant de pouvoir prendre une décision."));
+    card.append(actions);
   } else if (status === "VALIDATED") {
     const transfer = textElement("button", "button button--primary", "Transférer au patient");
     transfer.type = "button";

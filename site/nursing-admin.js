@@ -452,7 +452,7 @@ async function reviewNursingApplication(application, decision, confirm, note, ap
     pendingApplications = pendingApplications.filter((item) => item.uid !== application.uid);
     renderNursingApplications();
     message(decision === "approved"
-      ? "Affiliation approuvée. Le profil infirmier peut maintenant être complété; il reste non publié."
+      ? "Affiliation approuvée. Profil à compléter avant publication."
       : "Candidature infirmière refusée et motif consigné.");
   } catch (error) {
     message(displayError(error), true);
@@ -557,7 +557,7 @@ function renderNursingVisitReviews() {
     confirmLabel.className = "nursing-visit-review-card__confirm";
     confirmLabel.append(noExternal, document.createTextNode("Je confirme qu’aucun remboursement externe n’a déjà été effectué."));
     confirmLabel.hidden = true;
-    const decisionNote = makeElement("p", "section-note", "Le remboursement approuvé porte sur le prix total de la période; les frais de transaction restent acquis à NEXARIS.");
+    const decisionNote = makeElement("p", "section-note", "Prix de la période remboursé; frais exclus.");
     decisionNote.hidden = true;
     decision.addEventListener("change", () => {
       const refund = decision.value === "REFUND_WALLET";
@@ -595,12 +595,12 @@ function renderNursingVisitReviews() {
               resourceId: visit.orderId,
               confirmNoExternalRefund: true,
             });
-            visitReviewMessage.textContent = `Le prix total de la période (${formatMoney(refund.amount)}) a été crédité au Wallet. Les frais de transaction restent acquis à NEXARIS.`;
+            visitReviewMessage.textContent = `${formatMoney(refund.amount)} crédités au Wallet. Frais exclus.`;
           } catch {
-            visitReviewMessage.textContent = "La décision NEXA est enregistrée. Le crédit Wallet est en attente dans la file des remboursements à traiter du dashboard; aucun remboursement externe n’a été lancé.";
+            visitReviewMessage.textContent = "Décision enregistrée. Crédit Wallet en attente.";
           }
         } else {
-          visitReviewMessage.textContent = "La clôture par code est autorisée; le patient reçoit le code dans son espace et par e-mail vérifié.";
+          visitReviewMessage.textContent = "Clôture autorisée. Code envoyé au patient.";
         }
         visitReviewMessage.hidden = false;
       } catch (error) {
@@ -694,7 +694,7 @@ async function saveSettings() {
     bookingMode = result.bookingMode;
     renderPeriodRules();
     renderZones();
-    message("Les règles horaires, modalités de visites, zones et tarifs sont enregistrés. Les tarifs vides restent indisponibles.");
+    message("Réglages enregistrés. Sans tarif, la période reste indisponible.");
   } catch (error) {
     message(displayError(error), true);
   } finally {

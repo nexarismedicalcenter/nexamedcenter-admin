@@ -128,7 +128,7 @@ async function saveSettings() {
     const payload = await requestNexaAdminFunction(user, "nexaAdminProfessionalCommissionSettings", "POST", { services });
     if (auth.currentUser === user) {
       renderSettings(payload.services);
-      setMessage("Les taux préparatoires sont enregistrés. Ils ne sont appliqués à aucun paiement ni versement.");
+      setMessage("Taux enregistrés; aucun paiement ni versement affecté.");
     }
   } catch (error) {
     if (auth.currentUser === user) setMessage(displayError(error), true);

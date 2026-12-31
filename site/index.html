@@ -34,15 +34,12 @@
   <main id="main-content" class="page-shell">
     <section id="login-panel" class="login-layout" aria-labelledby="login-title">
       <div class="intro-copy">
-        <p class="eyebrow">Console NEXARIS privée</p>
-        <h1>Gérer les opérations avec soin.</h1>
-        <p>Connectez-vous avec le compte administrateur NEXARIS autorisé. Les droits sont vérifiés par le backend pour chaque opération.</p>
-        <p class="privacy-note">Le navigateur ne lit pas Firestore directement. Les Cloud Functions limitent chaque vue aux données nécessaires à sa tâche.</p>
+        <h1>Administration NEXARIS</h1>
+        <p>Accès réservé au personnel autorisé.</p>
       </div>
       <form id="login-form" class="panel login-panel">
         <div>
-          <p class="eyebrow">Connexion sécurisée</p>
-          <h2 id="login-title" tabindex="-1">Accéder à l’administration</h2>
+          <h2 id="login-title" tabindex="-1">Connexion</h2>
         </div>
         <label for="email">Adresse e-mail</label>
         <input id="email" name="email" type="email" autocomplete="username" maxlength="254" required>
@@ -125,9 +122,7 @@
       </nav>
       <div class="page-heading">
         <div>
-          <p class="eyebrow">Opérations NEXARIS</p>
           <h1 id="dashboard-title" tabindex="-1">Console administrative</h1>
-          <p>Suivez les opérations, rendez-vous, paiements et revues. Les accès privilégiés passent par les Cloud Functions NEXA.</p>
         </div>
         <button id="refresh-dashboard" class="button button--secondary" type="button">Actualiser</button>
       </div>
@@ -138,7 +133,7 @@
           <div>
             <p class="eyebrow">Vue générale</p>
             <h2 id="overview-title">Indicateurs de la plateforme</h2>
-            <p>Totaux agrégés, sans afficher les comptes ou les dossiers individuels.</p>
+            <p>Indicateurs clés.</p>
           </div>
         </div>
         <p id="overview-message" class="message" role="status" aria-live="polite" hidden></p>
@@ -163,7 +158,7 @@
           <div>
             <p class="eyebrow">Répertoire de comptes</p>
             <h2 id="account-admin-title">Répertoire des comptes NEXA</h2>
-            <p>Liste paginée de contacts minimaux pour le support. Les fiches publiques des laboratoires et centres d’imagerie peuvent être corrigées avec un motif audité. Aucun renseignement médical n’est inclus.</p>
+            <p>Contacts NEXARIS et partenaires.</p>
           </div>
           <span id="account-admin-count" class="count-badge">—</span>
         </div>
@@ -189,7 +184,7 @@
           <div>
             <p class="eyebrow">Tarification NEXA</p>
             <h2 id="transaction-fee-title">Frais de transaction</h2>
-            <p>Définissez le taux ajouté au prix du service. Il s’applique aux paiements MonCash et Wallet NEXA, est attribué à NEXARIS et n’est pas inclus dans un remboursement du prix du service. Chaque type peut avoir son propre taux ou hériter de la règle générale.</p>
+            <p>Frais ajoutés aux paiements NEXA.</p>
           </div>
         </div>
         <p id="transaction-fee-message" class="message" role="status" aria-live="polite" hidden></p>
@@ -198,7 +193,7 @@
         <div class="nursing-settings-actions">
           <button id="save-transaction-fees" class="button button--primary" type="button" disabled>Enregistrer les taux</button>
         </div>
-        <p class="section-note">Les changements concernent les nouveaux paiements; les paiements déjà créés gardent le montant enregistré. Les nouveaux paiements infirmiers utilisent la politique de frais soins infirmiers, distincte des commissions professionnelles.</p>
+        <p class="section-note">Règles distinctes pour les soins infirmiers.</p>
       </section>
 
       <section class="panel section-panel" aria-labelledby="prescription-validity-title">
@@ -206,7 +201,7 @@
           <div>
             <p class="eyebrow">Réglage clinique</p>
             <h2 id="prescription-validity-title">Validité des e-prescriptions</h2>
-            <p>Définissez le nombre de jours pendant lesquels une ordonnance validée peut être utilisée.</p>
+            <p>Durée des ordonnances validées.</p>
           </div>
         </div>
         <p id="prescription-validity-message" class="message" role="status" aria-live="polite" hidden></p>
@@ -225,7 +220,7 @@
         <div class="nursing-settings-actions">
           <button id="save-prescription-validity" class="button button--primary" type="button" disabled>Enregistrer la durée</button>
         </div>
-        <p class="section-note">La durée est figée lors de la validation ou de la correction. Une modification ultérieure ne change pas les échéances des ordonnances déjà validées. Tant qu’aucune durée n’est enregistrée, la validation et la correction sont bloquées.</p>
+        <p class="section-note">Configurez la durée avant validation.</p>
       </section>
 
       <section class="panel section-panel" aria-labelledby="professional-commission-title">
@@ -233,7 +228,7 @@
           <div>
             <p class="eyebrow">Réglages préparatoires</p>
             <h2 id="professional-commission-title">Commissions par type de service</h2>
-            <p>Les pôles pharmacie, laboratoire et imagerie sont opérés par NEXARIS et ne génèrent pas de commission. Les taux des consultations, rendez-vous, visites à domicile et soins infirmiers pourront être configurés après leur approbation. Ces valeurs restent préparatoires et ne modifient ni les paiements, ni les portefeuilles, ni les versements.</p>
+            <p>Taux préparatoires; aucun versement activé.</p>
           </div>
         </div>
         <p id="professional-commission-message" class="message" role="status" aria-live="polite" hidden></p>
@@ -242,7 +237,7 @@
         <div class="nursing-settings-actions">
           <button id="save-professional-commissions" class="button button--primary" type="button" disabled>Enregistrer les taux</button>
         </div>
-        <p class="section-note">Avant tout calcul ou versement, NEXA doit encore définir l’assiette de la commission, son échéance et la réserve éventuelle. Un champ vide signifie qu’aucun taux n’est défini.</p>
+        <p class="section-note">Règles et taux en attente d’approbation.</p>
       </section>
 
       <section id="diagnostic-results-admin-panel" class="panel section-panel" aria-labelledby="diagnostic-results-admin-title">
@@ -250,7 +245,7 @@
           <div>
             <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
             <h2 id="diagnostic-results-admin-title">Revue des résultats médicaux</h2>
-            <p>Examinez chaque fichier privé avant de valider, de demander une correction ou de transmettre le résultat au patient.</p>
+            <p>Vérifiez chaque résultat avant envoi.</p>
           </div>
           <button id="diagnostic-results-reload" class="button button--secondary" type="button">Actualiser les résultats</button>
         </div>
@@ -263,7 +258,7 @@
           <div>
             <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
             <h2 id="diagnostic-orders-admin-title">Commandes de laboratoire et d’imagerie</h2>
-            <p>Suivez les commandes, consultez à la demande les examens et leurs états de résultat, et consignez les remboursements partiels du prix de service. Aucun identifiant patient ni contenu de résultat n’est affiché.</p>
+            <p>Commandes, résultats et remboursements.</p>
           </div>
           <button id="diagnostic-orders-reload" class="button button--secondary" type="button">Actualiser les commandes</button>
         </div>
@@ -281,7 +276,7 @@
           <button id="diagnostic-orders-apply-period" class="button button--secondary" type="button">Filtrer la période</button>
           <button id="diagnostic-orders-clear-period" class="button" type="button">Toutes les dates</button>
         </div>
-        <p class="section-note">Les dates sont inclusives selon le calendrier d’Haïti; maximum 31 jours. Sans dates, toutes les commandes sont paginées.</p>
+        <p class="section-note">Période maximale : 31 jours.</p>
         <p id="diagnostic-orders-message" class="message" role="status" aria-live="polite" hidden></p>
         <div id="diagnostic-orders-list" class="record-list" aria-live="polite"></div>
         <button id="diagnostic-orders-more" class="button button--secondary" type="button" hidden>Charger les commandes suivantes</button>
@@ -292,7 +287,7 @@
           <div>
             <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
             <h2 id="diagnostic-finance-admin-title">Synthèse financière laboratoire et imagerie</h2>
-            <p>Montants des commandes et remboursements enregistrés. Cette synthèse ne calcule pas de commissions ni de sommes dues aux partenaires.</p>
+            <p>Totaux des commandes et remboursements.</p>
           </div>
           <div class="payment-admin-actions">
             <button id="diagnostic-finance-export" class="button button--quiet" type="button" hidden disabled>Exporter le rapport (CSV)</button>
@@ -306,7 +301,7 @@
           <input id="diagnostic-finance-to" name="to" type="date" required>
           <button class="button button--primary" type="submit">Afficher la période</button>
         </form>
-        <p class="section-note">Période maximale : 31 jours selon le calendrier d’Haïti. Les chiffres portent sur les commandes créées dans la période choisie.</p>
+        <p class="section-note">Période maximale : 31 jours.</p>
         <p id="diagnostic-finance-message" class="message" role="status" aria-live="polite" hidden></p>
         <p id="diagnostic-finance-loading" class="loading" role="status" hidden>Calcul du rapport…</p>
         <div id="diagnostic-finance-summary" class="overview-grid" aria-live="polite" hidden></div>
@@ -318,7 +313,7 @@
           <div>
             <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
             <h2 id="diagnostic-contracts-admin-title">Justificatifs contractuels des partenaires</h2>
-            <p>Les documents restent privés. Chaque fichier doit être analysé et marqué CLEAN avant d’être conservé ou ouvert.</p>
+            <p>Justificatifs privés à vérifier.</p>
           </div>
           <button id="diagnostic-contracts-reload" class="button button--secondary" type="button">Actualiser</button>
         </div>
@@ -346,7 +341,7 @@
           <div>
             <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
             <h2 id="diagnostic-offers-admin-title">Offres de laboratoire et d’imagerie</h2>
-            <p>Vérifiez et publiez les offres des partenaires. Les règles de dépôt des résultats s’appliquent aux nouvelles commandes; les commandes existantes gardent leurs exigences initiales.</p>
+            <p>Offres partenaires à valider.</p>
           </div>
           <div class="diagnostic-offer-heading-actions">
             <span id="diagnostic-offer-count" class="count-badge">—</span>
@@ -365,7 +360,7 @@
           <div>
             <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
             <h2 id="diagnostic-catalog-admin-title">Catalogue maître des examens</h2>
-            <p>Créez des références communes pour classer les offres des laboratoires et centres d’imagerie. Les modifications de ce catalogue ne changent pas le prix des offres ni les commandes déjà créées.</p>
+            <p>Références communes des examens.</p>
           </div>
           <button id="diagnostic-catalog-reload" class="button button--secondary" type="button">Actualiser le catalogue</button>
         </div>
@@ -418,7 +413,7 @@
           <div>
             <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
             <h2 id="diagnostic-incidents-admin-title">Incidents opérationnels</h2>
-            <p>Suivez les problèmes de service par catégorie et référence de commande. Cette file n’accepte ni nom de patient ni note clinique.</p>
+            <p>Incidents opérationnels des partenaires.</p>
           </div>
           <button id="diagnostic-incidents-reload" class="button button--secondary" type="button">Actualiser les incidents</button>
         </div>
@@ -459,7 +454,7 @@
           <div>
             <p class="eyebrow">Nexa - Lab · Nexa - Imaging</p>
             <h2 id="diagnostic-settings-title">Disponibilité des services</h2>
-            <p>Choisissez si chaque pôle accepte de nouvelles commandes. La fermeture masque ses offres et bloque les nouveaux paiements; les commandes déjà créées restent consultables.</p>
+            <p>Gestion des commandes par pôle.</p>
           </div>
         </div>
         <p id="diagnostic-service-settings-message" class="message" role="status" aria-live="polite" hidden></p>
@@ -480,7 +475,7 @@
             <textarea id="diagnostic-laboratory-patient-instructions" name="laboratoryPatientInstructions" maxlength="2000" rows="3" disabled></textarea>
             <label for="diagnostic-imaging-patient-instructions">Consignes générales affichées aux patients — Nexa - Imaging</label>
             <textarea id="diagnostic-imaging-patient-instructions" name="imagingPatientInstructions" maxlength="2000" rows="3" disabled></textarea>
-            <p class="section-note">Une exigence d’ordonnance s’applique à toutes les offres du pôle et est revérifiée avant la création de chaque commande.</p>
+            <p class="section-note">Ordonnance requise pour les offres concernées.</p>
           </div>
           <button id="diagnostic-service-settings-save" class="button button--primary" type="submit" disabled>Enregistrer les réglages</button>
         </form>
@@ -491,7 +486,7 @@
           <div>
             <p class="eyebrow">Protection des patients</p>
             <h2 id="report-review-policy-title">Revue des comptes rendus signés</h2>
-            <p>Les files de visites à domicile et de soins infirmiers s’activeront après approbation par NEXARIS de la version de consentement et de la durée de conservation des rapports.</p>
+            <p>Activation après approbation des règles NEXARIS.</p>
           </div>
         </div>
       </section>
@@ -501,7 +496,7 @@
           <div>
             <p class="eyebrow">Nexa - Care · Contrôle des missions</p>
             <h2 id="home-visit-review-title">Visites à vérifier</h2>
-            <p>Cette file contient les visites où le patient a signalé un écart d’identité ou de réalisation. Après examen au cas par cas, NEXA peut autoriser la clôture par code ou créditer le prix du service au Wallet. Elle n’affiche ni adresse, ni commentaire médical, ni signature.</p>
+            <p>Visites signalées à examiner.</p>
           </div>
           <span id="home-visit-review-count" class="count-badge">—</span>
         </div>
@@ -511,7 +506,7 @@
         <div id="home-visit-review-list" class="record-list" aria-live="polite"></div>
         <p id="home-visit-review-pagination-status" class="section-note" role="status" aria-live="polite" hidden></p>
         <button id="home-visit-review-more" class="button button--secondary" type="button" hidden disabled>Charger la suite des visites</button>
-        <p class="section-note">Tous les remboursements sont crédités au Wallet NEXA; les frais de transaction ne sont pas remboursés.</p>
+        <p class="section-note">Remboursements au Wallet; frais exclus.</p>
       </section>
 
       <section class="panel section-panel" aria-labelledby="nursing-visit-review-title" hidden>
@@ -519,7 +514,7 @@
           <div>
             <p class="eyebrow">Nexa - Care · Soins infirmiers</p>
             <h2 id="nursing-visit-review-title">Prestations infirmières à vérifier</h2>
-            <p>Examinez chaque signalement. Vous pouvez autoriser la clôture par code ou approuver le crédit Wallet du prix total de la période. Les adresses, commentaires libres et signatures ne sont pas affichés.</p>
+            <p>Signalements de soins à examiner.</p>
           </div>
           <button id="nursing-visit-review-reload" class="button button--quiet" type="button">Actualiser la file</button>
           <span id="nursing-visit-review-count" class="count-badge">—</span>
@@ -529,7 +524,7 @@
         <p id="nursing-visit-review-empty" class="empty-state" hidden>Aucune prestation infirmière n’attend une vérification.</p>
         <div id="nursing-visit-review-list" class="record-list" aria-live="polite"></div>
         <button id="nursing-visit-review-more" class="button button--quiet" type="button" hidden>Afficher les prestations suivantes</button>
-        <p class="section-note">Tous les remboursements sont crédités au Wallet NEXA; les frais de transaction ne sont pas remboursés.</p>
+        <p class="section-note">Remboursements au Wallet; frais exclus.</p>
       </section>
 
       <section class="panel section-panel" aria-labelledby="appointment-admin-title">
@@ -537,19 +532,19 @@
           <div>
             <p class="eyebrow">Suivi opérationnel et financier</p>
             <h2 id="appointment-admin-title">Rendez-vous</h2>
-            <p>Consultez les statuts, les horaires et le détail du prix du service, des frais de transaction et du total. Cette liste ne montre aucun contenu clinique et ne permet pas de modifier les rendez-vous.</p>
+            <p>Rendez-vous, horaires et paiements.</p>
           </div>
           <span id="appointment-admin-count" class="count-badge">—</span>
         </div>
         <div class="appointment-summary">
           <h3>Synthèse des consultations</h3>
-          <p class="section-note">Totaux agrégés sans identité patient ni contenu clinique. Les montants sont bruts avant remboursements; aucun calcul de commission ou de versement n’est effectué.</p>
+          <p class="section-note">Totaux des consultations.</p>
           <form id="consultation-summary-form" class="agenda-filters">
             <label for="consultation-summary-from">Du <input id="consultation-summary-from" name="from" type="date" required></label>
             <label for="consultation-summary-to">Au <input id="consultation-summary-to" name="to" type="date" required></label>
             <button class="button button--secondary" type="submit">Actualiser la synthèse</button>
           </form>
-          <p class="section-note">Période inclusive maximale : 31 jours selon le calendrier d’Haïti.</p>
+          <p class="section-note">Période maximale : 31 jours.</p>
           <p id="consultation-summary-message" class="message" role="status" aria-live="polite" hidden></p>
           <p id="consultation-summary-loading" class="loading" role="status" hidden>Calcul de la synthèse…</p>
           <div id="consultation-summary-grid" class="overview-grid" aria-live="polite"></div>
@@ -568,7 +563,7 @@
           <div>
             <p class="eyebrow">Consultations · visites</p>
             <h2 id="agenda-admin-title">Agenda médical</h2>
-            <p>Consultez les rendez-vous selon leur horaire. Les résultats ne contiennent ni identité patient ni contenu clinique.</p>
+            <p>Rendez-vous par horaire.</p>
           </div>
           <button id="agenda-admin-reload" class="button button--secondary" type="button">Actualiser l’agenda</button>
         </div>
@@ -590,7 +585,7 @@
           <input id="agenda-admin-provider" name="provider" type="search" maxlength="120" autocomplete="off" placeholder="Rechercher un nom">
           <button class="button button--primary" type="submit">Afficher les rendez-vous</button>
         </form>
-        <p class="section-note">Période maximale : 31 jours, selon le calendrier d’Haïti (America/Port-au-Prince). Les filtres de type, d’état et de professionnel ne consultent aucune donnée patient.</p>
+        <p class="section-note">Période maximale : 31 jours.</p>
         <p id="agenda-admin-message" class="message" role="status" aria-live="polite" hidden></p>
         <p id="agenda-admin-loading" class="loading" role="status" hidden>Chargement de l’agenda…</p>
         <p id="agenda-admin-empty" class="empty-state" hidden>Aucun rendez-vous sur cette période.</p>
@@ -605,7 +600,7 @@
           <div>
             <p class="eyebrow">Contrôle financier</p>
             <h2 id="payment-admin-title">Paiements</h2>
-            <p>Historique paginé des paiements NEXA, sans identité patient ni contenu clinique. Les remboursements Wallet et incidents de règlement restent dans leurs files dédiées.</p>
+            <p>Historique des paiements NEXA.</p>
           </div>
           <div class="payment-admin-actions">
             <span id="payment-admin-count" class="count-badge">0</span>
@@ -620,7 +615,7 @@
           <input id="payment-admin-to" name="to" type="date" required>
           <button class="button button--primary" type="submit">Afficher les paiements</button>
         </form>
-        <p class="section-note">Période maximale : 31 jours, selon le calendrier d’Haïti (America/Port-au-Prince).</p>
+        <p class="section-note">Période maximale : 31 jours.</p>
         <div class="overview-grid" aria-label="Synthèse des paiements chargés">
           <article class="overview-card"><span>Paiements chargés</span><strong id="payment-admin-summary-count">0</strong></article>
           <article class="overview-card"><span>Montant total chargé</span><strong id="payment-admin-summary-total">0 HTG</strong></article>
@@ -640,7 +635,7 @@
           <div>
             <p class="eyebrow">Suivi agrégé NEXA</p>
             <h2 id="notification-summary-admin-title">Notifications aux utilisateurs</h2>
-            <p>Compteurs des notifications créées dans l’application. Cette vue ne montre ni identité, ni titre, ni message et ne confirme pas la livraison e-mail ou push.</p>
+            <p>Compteurs de notifications.</p>
           </div>
           <button id="notification-summary-admin-reload" class="button button--secondary" type="button">Actualiser</button>
         </div>
@@ -651,7 +646,7 @@
           <input id="notification-summary-admin-to" name="to" type="date" required>
           <button class="button button--primary" type="submit">Afficher la période</button>
         </form>
-        <p class="section-note">Période maximale : 31 jours, selon le calendrier d’Haïti. Chargez toutes les pages pour obtenir le total complet.</p>
+        <p class="section-note">Période maximale : 31 jours.</p>
         <div class="overview-grid" aria-label="Synthèse des notifications chargées">
           <article class="overview-card"><span>Notifications chargées</span><strong id="notification-summary-admin-count">0</strong></article>
           <article class="overview-card"><span>Lues</span><strong id="notification-summary-admin-read">0</strong></article>
@@ -671,7 +666,7 @@
           <div>
             <p class="eyebrow">Traçabilité NEXA</p>
             <h2 id="admin-audit-title">Journal administratif</h2>
-            <p>Les événements sont présentés sans motif libre, note clinique ni contenu de formulaire.</p>
+            <p>Journal des actions administratives.</p>
           </div>
           <span id="admin-audit-count" class="count-badge">—</span>
         </div>
@@ -689,7 +684,7 @@
           <div>
             <p class="eyebrow">Accès aux données cliniques</p>
             <h2 id="clinical-audit-title">Journal des accès cliniques</h2>
-            <p>Cette vue affiche l’acteur, l’action, la date et les références techniques nécessaires à l’audit. Elle ne renvoie ni nom de patient ni contenu médical.</p>
+            <p>Historique des accès aux dossiers.</p>
           </div>
           <span id="clinical-audit-count" class="count-badge">—</span>
         </div>
@@ -707,7 +702,7 @@
           <div>
             <p class="eyebrow">Dossiers médicaux NEXA</p>
             <h2 id="clinical-records-admin-title">Dossiers cliniques</h2>
-            <p>Ouvrez un dossier pour consulter son contenu en lecture seule. Chaque ouverture est journalisée; les pièces jointes restent dans leurs parcours sécurisés.</p>
+            <p>Dossiers cliniques en lecture seule.</p>
           </div>
           <span id="clinical-records-count" class="count-badge" aria-label="0 dossier chargé">0</span>
         </div>
@@ -732,7 +727,7 @@
             <div>
               <p class="eyebrow">Dossiers médicaux · Archivage permanent</p>
               <h2 id="document-print-admin-title">Demandes d’impression de documents</h2>
-              <p>Vérifiez les justificatifs, approuvez ou refusez chaque demande, puis consignez la remise physique ou le PDF sécurisé. Chaque accès aux pièces est journalisé.</p>
+              <p>Demandes d’impression à traiter.</p>
             </div>
             <div class="document-print-heading-actions">
               <span id="document-print-count" class="count-badge">0</span>
@@ -743,7 +738,7 @@
           <div class="document-print-settings">
             <div>
               <h3>Types et tarifs</h3>
-              <p class="section-note">Les tarifs s’appliquent après approbation Admin. Le demandeur paie par Wallet NEXA ou MonCash avant le début du traitement. Délai cible : 24 à 48 heures après paiement.</p>
+              <p class="section-note">Paiement après approbation; délai : 24–48 h.</p>
             </div>
             <p id="document-print-settings-loading" class="loading" role="status">Chargement des types de documents…</p>
             <div id="document-print-types" class="document-print-type-list"></div>
@@ -767,7 +762,7 @@
           <div>
             <p class="eyebrow">Remboursement par défaut</p>
             <h2 id="wallet-title">Crédits au portefeuille NEXA</h2>
-            <p>Avant le crédit, confirmez qu’aucun remboursement externe n’a déjà été fait. NEXA crédite le prix du service seulement.</p>
+            <p>Remboursez le prix du service au Wallet.</p>
           </div>
           <span id="wallet-count" class="count-badge">—</span>
         </div>
@@ -785,7 +780,7 @@
           <div>
             <p class="eyebrow">Suivi des règlements</p>
             <h2 id="alerts-title">Incidents de paiement</h2>
-            <p>Cette file sert à consigner les rapprochements de paiement. Les remboursements se traitent dans la file des crédits Wallet NEXA.</p>
+            <p>Rapprochement des paiements.</p>
           </div>
           <span id="alerts-count" class="count-badge">—</span>
         </div>
@@ -803,7 +798,7 @@
             <div>
               <p class="eyebrow">Nexa - Pharma · Publication</p>
               <h2 id="pharmacy-products-title">Produits en attente de revue</h2>
-              <p>Vérifiez la fiche, la catégorie, les lots vendables, le stock et les modalités de remise avant de publier un médicament dans le catalogue.</p>
+              <p>Vérifiez le produit avant publication.</p>
             </div>
             <span id="pharmacy-product-count" class="count-badge">—</span>
           </div>
@@ -820,7 +815,7 @@
             <div>
               <p class="eyebrow">Nexa - Pharma · Livraison</p>
               <h2 id="pharmacy-delivery-zones-title">Zones et tarifs de livraison NEXARIS</h2>
-              <p>Le tarif de base couvre le premier article; le supplément s’applique à chaque article supplémentaire du panier. Pour une commune configurée ici, ce tarif et ce délai remplacent ceux indiqués par la pharmacie. Les changements s’appliquent aux nouvelles commandes; chaque commande garde son propre instantané.</p>
+              <p>Tarifs de livraison par commune.</p>
             </div>
             <button id="pharmacy-delivery-zones-reload" class="button button--secondary" type="button">Actualiser</button>
           </div>
@@ -836,7 +831,7 @@
             <label class="confirm-row pharmacy-delivery-zone-form__active"><input name="active" type="checkbox" checked><span>Zone ouverte à la livraison</span></label>
             <div class="pharmacy-delivery-zone-form__actions"><button id="pharmacy-delivery-zone-save" class="button button--primary" type="submit">Ajouter le tarif</button><button id="pharmacy-delivery-zone-cancel" class="button button--secondary" type="button" hidden>Annuler la modification</button></div>
           </form>
-          <p id="pharmacy-delivery-zones-empty" class="empty-state" hidden>Aucun tarif central configuré. Les tarifs par produit des pharmacies restent utilisés.</p>
+          <p id="pharmacy-delivery-zones-empty" class="empty-state" hidden>Aucun tarif central configuré.</p>
           <div id="pharmacy-delivery-zones-list" class="record-list" aria-live="polite"></div>
         </section>
 
@@ -845,7 +840,7 @@
             <div>
               <p class="eyebrow">Nexa - Pharma · Référentiel maître</p>
               <h2 id="pharmacy-references-title">Référentiel des médicaments</h2>
-              <p>Gérez les choix proposés aux pharmacies pour la forme, la voie d’administration et la classe thérapeutique. Ces valeurs sont aussi contrôlées par le serveur à l’enregistrement.</p>
+              <p>Références médicament contrôlées par NEXA.</p>
             </div>
           </div>
           <p id="pharmacy-references-message" class="message" role="status" aria-live="polite" hidden></p>
@@ -864,7 +859,7 @@
             <div>
               <p class="eyebrow">Nexa - Pharma · Tarification</p>
               <h2 id="pharmacy-promotions-title">Promotions des produits publiés</h2>
-              <p>Sélectionnez les produits publiés puis définissez une remise fixe en HTG ou un pourcentage. Les dates sont inclusives selon le calendrier d’Haïti; le prix final est recalculé par NEXA avant paiement.</p>
+              <p>Remises sur les produits publiés.</p>
             </div>
             <span id="pharmacy-promotions-selected-count" class="count-badge" aria-label="Produits sélectionnés">0</span>
           </div>
@@ -910,7 +905,7 @@
           <div>
             <p class="eyebrow">Nexa - Pharma · Commandes</p>
             <h2 id="pharmacy-orders-title">Commandes pharmacie</h2>
-            <p>Suivez les états opérationnels, consignez un remboursement partiel avec motif, et placez un retour de médicament en quarantaine sans le réintégrer au stock vendable. Les articles détaillés, le contrôle limité du lien d’ordonnance et l’historique ne sont ouverts qu’à la demande; le contenu médical et l’identité du patient ne sont pas affichés.</p>
+            <p>Commandes, remboursements et retours.</p>
           </div>
           <div class="pharmacy-orders-heading-actions">
             <span id="pharmacy-orders-count" class="count-badge">—</span>
@@ -925,7 +920,7 @@
             <button id="pharmacy-orders-clear-filter" class="button" type="button">Afficher toutes les dates</button>
           </div>
         </form>
-        <p class="section-note">Les jours sélectionnés sont inclus selon le calendrier d’Haïti; maximum 31 jours. Sans dates, l’historique complet est paginé.</p>
+        <p class="section-note">Période maximale : 31 jours.</p>
         <p id="pharmacy-orders-message" class="message" role="status" aria-live="polite" hidden></p>
         <p id="pharmacy-orders-loading" class="loading" role="status" hidden>Chargement des commandes pharmacie…</p>
         <p id="pharmacy-orders-empty" class="empty-state" hidden>Aucune commande pharmacie enregistrée.</p>
@@ -938,7 +933,7 @@
           <div>
             <p class="eyebrow">Nexa - Pharma · Synthèse</p>
             <h2 id="pharmacy-report-title">Rapport opérationnel</h2>
-            <p>Vue agrégée sans identité patient, adresse, ordonnance ni détail médical. Période inclusive de 31 jours maximum selon le calendrier d’Haïti. Les paiements initiaux et remboursements sont séparés; aucune commission ni somme due aux partenaires n’est calculée.</p>
+            <p>Synthèse des paiements et remboursements.</p>
           </div>
         </div>
         <form id="pharmacy-report-form" class="pharmacy-report-form">
@@ -960,7 +955,7 @@
           <div>
             <p class="eyebrow">Nexa - Pharma · Stock et sécurité</p>
             <h2 id="pharmacy-inventory-title">Inventaire et alertes de lots</h2>
-            <p>Les alertes signalent les ruptures, les stocks bas, les écarts de stock, les lots expirés et les échéances à 30 jours, 60 jours ou au seuil stocké sur la fiche (90 jours par défaut). Lancez l’analyse complète pour parcourir tout l’inventaire, au-delà des produits affichés.</p>
+            <p>Ruptures, écarts et péremptions.</p>
           </div>
           <span id="pharmacy-inventory-count" class="count-badge">—</span>
         </div>
@@ -983,7 +978,7 @@
         <p id="pharmacy-alert-scan-status" class="section-note" role="status" aria-live="polite"></p>
         <div id="pharmacy-alert-summary" class="pharmacy-alert-summary" aria-live="polite" hidden></div>
         <h3>Alertes enregistrées</h3>
-        <p>Une analyse complète conserve l’état de chaque alerte. Les alertes disparues sont marquées comme résolues; les alertes actives peuvent être acquittées et restent consultables.</p>
+        <p>Les alertes résolues restent consultables.</p>
         <div class="form-actions">
           <label for="pharmacy-persistent-alert-status">Afficher</label>
           <select id="pharmacy-persistent-alert-status">
@@ -1017,7 +1012,7 @@
           <div>
             <p class="eyebrow">Nexa - Pharma · Traçabilité</p>
             <h2 id="pharmacy-movements-title">Mouvements de stock récents</h2>
-            <p>Journalisez les réceptions, retenues, ventes, libérations et décisions de quarantaine sans afficher de données patient.</p>
+            <p>Réceptions, ventes et mouvements de stock.</p>
           </div>
           <span id="pharmacy-movements-count" class="count-badge">—</span>
         </div>
@@ -1035,7 +1030,7 @@
           <div>
             <p class="eyebrow">Nexa - Pharma · Sécurité des médicaments</p>
             <h2 id="pharmacy-quarantined-returns-title">Retours en quarantaine</h2>
-            <p>Chaque retour est isolé avec son motif. Ces quantités ne sont jamais réintégrées au stock vendable.</p>
+            <p>Retours isolés du stock vendable.</p>
           </div>
           <span id="pharmacy-quarantined-returns-count" class="count-badge">—</span>
         </div>
@@ -1053,7 +1048,7 @@
           <div>
             <p class="eyebrow">Nexa - Pharma · Accès d’équipe</p>
             <h2 id="pharmacy-staff-roles-title">Administrateurs pharmacie</h2>
-            <p>Attribuez l’accès pharmacie à un UID déjà présent dans Firebase Authentication. Cette autorisation NEXARIS est indépendante des rôles Smart Cut; elle ne donne accès ni aux autres pôles, ni au rapport financier pharmacie, ni aux actions de remboursement.</p>
+            <p>Accès pharmacie par UID NEXARIS actif.</p>
           </div>
           <button id="pharmacy-staff-roles-reload" class="button button--secondary" type="button">Actualiser</button>
         </div>
@@ -1062,7 +1057,7 @@
           <input id="pharmacy-staff-role-uid" name="uid" type="text" maxlength="128" autocomplete="off" spellcheck="false" required>
           <button id="pharmacy-staff-role-grant" class="button button--primary" type="submit">Accorder l’accès pharmacie</button>
         </form>
-        <p class="section-note">L’UID doit appartenir à un compte NEXARIS existant et actif. Aucun rôle n’est accordé à partir d’une adresse e-mail.</p>
+        <p class="section-note">Compte NEXARIS actif requis.</p>
         <p id="pharmacy-staff-roles-message" class="message" role="status" aria-live="polite" hidden></p>
         <p id="pharmacy-staff-roles-loading" class="loading" role="status" hidden>Chargement des accès pharmacie…</p>
         <p id="pharmacy-staff-roles-empty" class="empty-state" hidden>Aucun accès pharmacie attribué.</p>
@@ -1075,7 +1070,7 @@
           <div>
             <p class="eyebrow">Nexa - Pharma · Suivi opérationnel</p>
             <h2 id="pharmacy-incidents-title">Incidents pharmacie</h2>
-            <p>Consignez les litiges de commande, problèmes de paiement, produits manquants et erreurs de traitement. Décrivez uniquement le problème opérationnel, sans renseignement médical ni donnée personnelle du patient.</p>
+            <p>Signalez les incidents de commande ou paiement.</p>
           </div>
           <span id="pharmacy-incidents-count" class="count-badge">—</span>
         </div>
@@ -1093,7 +1088,7 @@
           </label>
           <label>Référence de commande NEXA (facultatif) <input name="orderId" type="text" maxlength="200" autocomplete="off"></label>
           <label class="pharmacy-incident-form__description">Description opérationnelle<textarea name="description" minlength="10" maxlength="1200" rows="3" required></textarea></label>
-          <p class="section-note pharmacy-incident-form__note">N’inscrivez ni diagnostic, ni ordonnance, ni nom, ni téléphone, ni adresse du patient.</p>
+          <p class="section-note pharmacy-incident-form__note">Aucune donnée patient.</p>
           <button id="pharmacy-incident-create" class="button button--primary" type="submit">Créer l’incident</button>
         </form>
         <p id="pharmacy-incidents-message" class="message" role="status" aria-live="polite" hidden></p>
@@ -1110,7 +1105,7 @@
           <div>
             <p class="eyebrow">Nexa - Care · Soins infirmiers</p>
             <h2 id="nursing-settings-title">Périodes, zones et tarifs</h2>
-            <p>Configurez les blocs en heure locale d’Haïti. AM couvre lundi–vendredi, 08:00–16:00; PM couvre 16:00–08:00 le lendemain; Week-end couvre samedi 08:00–lundi 08:00. Les tarifs sont le total de la période choisie.</p>
+            <p>Horaires d’Haïti; tarif par période.</p>
           </div>
         </div>
         <p id="nursing-settings-message" class="message" role="status" aria-live="polite" hidden></p>
@@ -1124,13 +1119,13 @@
             <option value="COORDINATE_AFTER_BOOKING">Modalités convenues après réservation</option>
           </select>
         </label>
-        <p class="section-note">Ce choix est global pour les nouvelles réservations infirmières. Il est enregistré dans chaque réservation et ne change pas si vous modifiez le réglage plus tard. Le patient verra la modalité avant paiement; le tarif reste le prix total de la période.</p>
+        <p class="section-note">Modalité appliquée aux nouvelles réservations.</p>
         <div id="nursing-zone-list" class="nursing-zone-list"></div>
         <div class="nursing-settings-actions">
           <button id="add-nursing-zone" class="button button--secondary" type="button">Ajouter une zone</button>
           <button id="save-nursing-settings" class="button button--primary" type="button">Enregistrer périodes, modalités, zones et tarifs</button>
         </div>
-        <p class="section-note">Aucun tarif n’est prédéfini; une zone ou un bloc sans tarif reste indisponible. Les commissions et retraits professionnels ne sont pas configurés ici.</p>
+        <p class="section-note">Sans tarif, la période reste indisponible.</p>
       </section>
 
       <section class="panel section-panel" aria-labelledby="doctor-applications-title">
@@ -1138,7 +1133,7 @@
           <div>
             <p class="eyebrow">Nexa - Care · Affiliation professionnelle</p>
             <h2 id="doctor-applications-title">Candidatures médecins</h2>
-            <p>Vérifiez l’identité et les qualifications médicales avant d’activer et publier un profil médecin. Confirmez également le tarif de consultation retenu.</p>
+            <p>Vérifiez les qualifications et le tarif.</p>
           </div>
           <span id="doctor-application-count" class="count-badge">—</span>
         </div>
@@ -1154,14 +1149,14 @@
           <div>
             <p class="eyebrow">Nexa - Care · Tarifs de consultation</p>
             <h2 id="doctor-pricing-title">Tarifs des médecins vérifiés</h2>
-            <p>Un changement s’applique aux nouveaux rendez-vous. Les rendez-vous déjà créés gardent le montant enregistré.</p>
+            <p>Tarif appliqué aux nouveaux rendez-vous.</p>
           </div>
           <div class="payment-admin-actions">
             <span id="doctor-pricing-count" class="count-badge">—</span>
             <button id="doctor-pricing-reload" class="button button--secondary" type="button">Actualiser</button>
           </div>
         </div>
-        <p class="section-note">Confirmez chaque changement. Le médecin reçoit une notification et l’action est inscrite au journal admin.</p>
+        <p class="section-note">Modifications journalisées; médecin notifié.</p>
         <p id="doctor-pricing-message" class="message" role="status" aria-live="polite" hidden></p>
         <p id="doctor-pricing-loading" class="loading" role="status" hidden>Chargement des tarifs médecins…</p>
         <p id="doctor-pricing-empty" class="empty-state" hidden>Aucun médecin vérifié à afficher sur cette page.</p>
@@ -1174,7 +1169,7 @@
           <div>
             <p class="eyebrow">Nexa - Care · Contrôle NEXARIS</p>
             <h2 id="doctor-photo-review-title">Photos de profils médecins</h2>
-            <p>Vérifiez le consentement et la photo avant de rendre le profil visible dans le répertoire public.</p>
+            <p>Vérifiez le consentement et la photo.</p>
           </div>
           <span id="doctor-photo-count" class="count-badge">—</span>
         </div>
@@ -1190,7 +1185,7 @@
           <div>
             <p class="eyebrow">Affiliation professionnelle</p>
             <h2 id="nursing-applications-title">Candidatures infirmières</h2>
-            <p>Vérifiez l’identité et les qualifications déclarées avant d’activer un profil infirmier. L’approbation ne publie pas le profil de service.</p>
+            <p>Vérifiez l’identité et les qualifications.</p>
           </div>
           <span id="nursing-application-count" class="count-badge">—</span>
         </div>
@@ -1206,7 +1201,7 @@
           <div>
             <p class="eyebrow">Nexa - Pharma · Lab · Imaging</p>
             <h2 id="partner-applications-title">Candidatures des établissements partenaires</h2>
-            <p>Examinez les coordonnées des pharmacies, laboratoires et centres d’imagerie avant d’activer leur profil NEXA.</p>
+            <p>Vérifiez les établissements partenaires.</p>
           </div>
           <span id="partner-application-count" class="count-badge">—</span>
         </div>
@@ -1222,7 +1217,7 @@
           <div>
             <p class="eyebrow">Contrôle NEXARIS</p>
             <h2 id="nursing-review-title">Profils infirmiers à examiner</h2>
-            <p>Vérifiez que les soins choisis correspondent aux qualifications validées. Après cette revue, le profil est publié dans le répertoire infirmier; la réservation dépend des semaines, tarifs et modalités configurés.</p>
+            <p>Vérifiez les soins et qualifications.</p>
           </div>
           <span id="nursing-profile-count" class="count-badge">—</span>
         </div>
@@ -1236,7 +1231,7 @@
           <div>
             <p class="eyebrow">Partenaires Nexa - Lab</p>
             <h2 id="lab-support-title">Support laboratoire</h2>
-            <p>Répondez aux demandes non médicales et mettez à jour leur statut. Les échanges sont journalisés. Ne copiez aucun renseignement patient ou clinique dans une réponse.</p>
+            <p>Tickets non médicaux uniquement.</p>
           </div>
           <button id="lab-support-reload" class="button button--secondary" type="button">Actualiser la file</button>
         </div>
@@ -1245,7 +1240,7 @@
         <p id="lab-support-empty" class="empty-state" hidden>Aucun ticket de laboratoire.</p>
         <div id="lab-support-list" class="record-list" aria-live="polite"></div>
       </section>
-      <p class="footer-note">Les actions sensibles sont authentifiées, limitées au rôle administrateur et inscrites dans le journal NEXA.</p>
+      <p class="footer-note">Actions sensibles journalisées.</p>
     </section>
   </main>
   <footer class="site-footer">© <span id="current-year"></span> NEXARIS MEDICAL CENTER</footer>

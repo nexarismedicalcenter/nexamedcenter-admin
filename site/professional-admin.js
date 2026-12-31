@@ -187,7 +187,7 @@ async function saveDoctorPricing(doctor, fee, confirm, button) {
     await loadDoctorPricing(user);
     showDoctorPricingMessage(result.changed === false
       ? "Ce tarif est déjà enregistré."
-      : "Tarif mis à jour. Le médecin a été informé; les nouveaux rendez-vous utiliseront ce montant.");
+      : "Tarif mis à jour. Médecin notifié.");
   } catch (error) {
     showDoctorPricingMessage(error instanceof NexaAdminError ? error.message : "La mise à jour du tarif n’a pas abouti.", true);
     if (error instanceof NexaAdminError && error.status === 409) await loadDoctorPricing(user);
@@ -223,7 +223,7 @@ function renderApplication(application) {
   fee.setAttribute("aria-label", `Tarif approuvé pour ${application.name || "le médecin"}, en HTG`);
   feeLabel.append(fee);
 
-  const confirmLabel = element("label", "confirm-row", "Je confirme avoir vérifié l’identité et les qualifications médicales auprès des sources requises.");
+  const confirmLabel = element("label", "confirm-row", "Je confirme l’identité et les qualifications.");
   const confirm = document.createElement("input");
   confirm.type = "checkbox";
   confirmLabel.prepend(confirm);
@@ -431,7 +431,7 @@ async function reviewApplication(application, decision, fee, confirm, note, appr
     pendingApplications = pendingApplications.filter((item) => item.uid !== application.uid);
     renderApplications();
     showMessage(decision === "approved"
-      ? "Affiliation médecin approuvée. Connectez-vous à l’espace médecin pour déposer une photo; le profil sera publié après sa revue NEXA."
+      ? "Affiliation approuvée. Photo et revue NEXA requises avant publication."
       : "Candidature médecin refusée et motif consigné.");
   } catch (error) {
     showMessage(error instanceof NexaAdminError ? error.message : "La décision de revue n’a pas abouti.", true);

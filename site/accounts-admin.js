@@ -55,7 +55,7 @@ function renderPharmacyPatientSummary(account) {
   message.setAttribute("aria-live", "polite");
   const metrics = document.createElement("div");
   metrics.className = "partner-report__grid";
-  const note = textElement("p", "section-note", "Montants des services hors frais de transaction. Aucune ligne de médicament, ordonnance, adresse ou commande individuelle n’est affichée.");
+  const note = textElement("p", "section-note", "Synthèse sans données patient.");
   let loaded = false;
   let loading = false;
 
@@ -155,7 +155,7 @@ async function loadPartnerReport(account, button, messageNode, metricsNode, repo
     if (activeUser !== user || !card.isConnected) return;
     const report = payload.report || {};
     const providerType = report.providerType === "laboratory" ? "Laboratoire" : "Centre d’imagerie";
-    messageNode.textContent = `${report.providerName || "Partenaire NEXA"} · ${providerType} · ${readable(report.providerStatus)}. Rapport opérationnel uniquement; aucune commission ni somme due n’est calculée.`;
+    messageNode.textContent = `${report.providerName || "Partenaire NEXA"} · ${providerType} · ${readable(report.providerStatus)}. Aucun versement calculé.`;
     renderPartnerReport(report, metricsNode);
   } catch (error) {
     if (activeUser === user && card.isConnected) {
@@ -337,7 +337,7 @@ function renderDiagnosticProfileEditor(account) {
   const listingDescription = textElement(
     "p",
     "section-note",
-    "Retirer un centre bloque les nouvelles commandes publiques. Un partenaire toujours vérifié garde l’accès aux commandes déjà affectées et peut transmettre leurs résultats.",
+    "Retirer ce centre ? Les commandes actives restent accessibles au partenaire vérifié.",
   );
   const listingActions = document.createElement("div");
   listingActions.className = "diagnostic-center-editor__actions";

@@ -105,7 +105,7 @@ export async function loadDiagnosticCatalogAdmin(user) {
     if (adminUser !== user || currentGeneration !== generation) return false;
     entries = Array.isArray(payload.entries) ? payload.entries : [];
     render();
-    if (payload.truncated === true) setMessage("Le catalogue atteint la limite affichée. Contactez l’administrateur technique avant d’ajouter davantage de références.", true);
+    if (payload.truncated === true) setMessage("Catalogue incomplet. Contactez l’administrateur technique.", true);
     return true;
   } catch (error) {
     if (adminUser === user && currentGeneration === generation) {

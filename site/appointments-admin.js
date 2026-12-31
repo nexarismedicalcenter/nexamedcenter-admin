@@ -152,12 +152,12 @@ function renderAppointment(appointment) {
     card.append(textElement("p", "record-card__meta", "Mode de remboursement enregistré : " + readable(appointment.refundMethod)));
   }
   if (appointment.noShowReason === "PROVIDER_DID_NOT_ACCEPT") {
-    card.append(textElement("p", "record-card__warning", "Le médecin n’a pas accepté ce rendez-vous. Le dossier reste en attente de décision administrative; aucun remboursement automatique n’a été effectué."));
+    card.append(textElement("p", "record-card__warning", "Rendez-vous refusé; décision administrative requise."));
   } else if (appointment.noShowOutcome) {
     const noShowSummary = appointment.noShowOutcome === "PROVIDER_UNRESPONSIVE"
-      ? "Deux appels initiés par le patient sont restés sans réponse du médecin. Le prix du service est crédité au Wallet; les frais de transaction restent à NEXARIS."
+      ? "Deux appels sans réponse du médecin. Service crédité au Wallet; frais exclus."
       : appointment.noShowOutcome === "PATIENT_UNRESPONSIVE"
-        ? "Deux appels initiés par le médecin sont restés sans réponse du patient. Le prix du service reste à NEXA; aucun versement médecin n’est dû."
+        ? "Deux appels sans réponse du patient. Aucun versement médecin dû."
         : "Absence enregistrée : " + readable(appointment.noShowOutcome);
     card.append(textElement("p", "record-card__warning", noShowSummary));
   }

@@ -276,7 +276,7 @@ async function submitOfferReview(offer, action, reason, card, catalogExamId = ""
     return;
   }
   if (["PUBLISH", "UPDATE_REQUIREMENTS"].includes(action) && !requirementsArePublishable(offer)) {
-    setMessage("Les catégories, formats ou limites de fichiers ne respectent pas les exigences autorisées.", true);
+    setMessage("Catégorie ou fichier non conforme.", true);
     return;
   }
 
@@ -346,7 +346,7 @@ export async function loadDiagnosticOffersAdmin(user, { preserveMessage = false,
     offers = append ? [...offers, ...(Array.isArray(payload.offers) ? payload.offers : [])] : (Array.isArray(payload.offers) ? payload.offers : []);
     nextCursor = typeof payload.nextCursor === "string" && payload.nextCursor ? payload.nextCursor : null;
     renderOffers();
-    if (catalogUnavailable) setMessage("Le catalogue maître est indisponible ou dépasse sa capacité d’affichage; les décisions de revue restent utilisables.", true);
+    if (catalogUnavailable) setMessage("Catalogue indisponible ou incomplet; revue maintenue.", true);
     return true;
   } catch (error) {
     if (adminUser === user && sequence === loadSequence) {

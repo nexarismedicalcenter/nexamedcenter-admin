@@ -142,7 +142,7 @@ async function savePharmacyStockSettings(event) {
     const response = await requestNexaAdminFunction(user, "nexaAdminPharmacySettings", "POST", { lowStockDefault: value });
     if (activeUser !== user) return;
     if (response?.settings?.lowStockDefault !== value) throw new NexaAdminError("invalid-pharmacy-settings", "Le seuil enregistré n’a pas été confirmé.", 502);
-    setStockSettingsMessage("Seuil enregistré. Les alertes persistantes seront recalculées lors de la prochaine analyse complète.");
+    setStockSettingsMessage("Seuil enregistré. Relancez l’analyse du stock.");
     await loadInventoryAdmin(user);
   } catch (error) {
     if (activeUser === user) setStockSettingsMessage(error instanceof NexaAdminError ? error.message : "Le seuil global n’a pas pu être enregistré.", true);
@@ -542,7 +542,7 @@ async function scanAllInventoryAlerts(user) {
     globalAlertCount = totalAlertCount;
     alertScanStatus.textContent = scannedProducts === 0
       ? "Aucun produit pharmacie à analyser."
-      : `Analyse terminée : ${scannedProducts} produit(s), ${globalAlertCount} alerte(s) active(s) synchronisée(s) dans tout l’inventaire.`;
+      : `Analyse terminée : ${scannedProducts} produit(s), ${globalAlertCount} alerte(s) active(s).`;
     alertScanStatus.classList.remove("message--error");
     renderInventory();
     await loadPersistentAlerts(user);

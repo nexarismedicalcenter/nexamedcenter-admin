@@ -73,7 +73,7 @@ async function saveSettings() {
     const payload = await requestNexaAdminFunction(user, "nexaAdminPrescriptionValidity", "POST", { days });
     if (auth.currentUser === user) {
       renderSettings(payload);
-      setMessage(`Durée enregistrée : ${days} jour${days === 1 ? "" : "s"}. Les échéances déjà attribuées restent inchangées.`);
+      setMessage(`Durée enregistrée : ${days} jour${days === 1 ? "" : "s"}.`);
     }
   } catch (error) {
     if (auth.currentUser === user) setMessage(displayError(error), true);
