@@ -15,13 +15,13 @@
   <header class="topbar">
     <a class="brand" href="./" aria-label="NEXARIS MEDICAL CENTER, administration">
       <img class="brand-mark" src="./assets/nexa/nexaris-logo-mark.webp" alt="" width="48" height="48">
-      <span><strong>NEXARIS</strong><small>MEDICAL CENTER · ADMINISTRATION</small></span>
+      <span><strong>NEXARIS</strong></span>
     </a>
     <button id="admin-mobile-nav-toggle" class="admin-mobile-menu-button" type="button" aria-label="Ouvrir la navigation" aria-controls="admin-navigation" aria-expanded="false" hidden>
       <span></span><span></span><span></span>
     </button>
     <div id="account-actions" class="account-actions" hidden>
-      <span id="account-label" class="account-label"></span>
+      <span id="account-label" class="account-label" hidden></span>
       <button id="sign-out" class="button button--quiet" type="button" aria-label="Se déconnecter">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M10 17l5-5-5-5M15 12H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -72,6 +72,7 @@
           <a href="#appointment-admin-title" data-admin-nav-link>Rendez-vous</a>
           <a href="#agenda-admin-title" data-admin-nav-link>Agenda médical</a>
           <a href="#payment-admin-title" data-admin-nav-link>Paiements</a>
+          <a href="#alerts-title" data-admin-nav-link>Incidents de paiement</a>
           <a href="#wallet-title" data-admin-nav-link>Portefeuille NEXA</a>
           <a href="#notification-summary-admin-title" data-admin-nav-link>Notifications</a>
         </details>
@@ -100,6 +101,7 @@
           <a href="#pharmacy-orders-title" data-admin-nav-link>Commandes pharmacie</a>
           <a href="#pharmacy-report-title" data-admin-nav-link>Rapport opérationnel</a>
           <a href="#pharmacy-inventory-title" data-admin-nav-link>Inventaire et lots</a>
+          <a href="#pharmacy-movements-title" data-admin-nav-link>Mouvements de stock</a>
           <a href="#pharmacy-quarantined-returns-title" data-admin-nav-link>Retours en quarantaine</a>
           <a href="#pharmacy-references-title" data-admin-nav-link>Référentiel des médicaments</a>
           <a href="#pharmacy-promotions-title" data-admin-nav-link>Promotions</a>
@@ -113,6 +115,8 @@
           <a href="#partner-applications-title" data-admin-nav-link>Établissements partenaires</a>
           <a href="#doctor-pricing-title" data-admin-nav-link>Tarifs des médecins</a>
           <a href="#nursing-settings-title" data-admin-nav-link>Services infirmiers</a>
+          <a href="#doctor-photo-review-title" data-admin-nav-link>Photos de profils médecins</a>
+          <a href="#nursing-review-title" data-admin-nav-link>Profils infirmiers à examiner</a>
           <a href="#transaction-fee-title" data-admin-nav-link>Frais de transaction</a>
           <a href="#professional-commission-title" data-admin-nav-link>Commissions préparatoires</a>
           <a href="#admin-audit-title" data-admin-nav-link>Journal administratif</a>
